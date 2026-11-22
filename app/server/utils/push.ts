@@ -306,3 +306,55 @@ export async function prevenirAvance(groupeId: number, auteur: string, retards: 
     }, r.user_id)
   }
 }
+
+/**
+ * LE RETOUR DU LENDEMAIN. Le mur de la version gratuite dit « 15 de plus
+ * demain matin » ; encore faut-il s'en souvenir. Chaque matin (tasks/rappel),
+ * ceux qui ont buté HIER sur ce mur, dans une liste gratuite, apprennent que
+ * leurs prénoms du jour sont là.
+ *
+ * Sans harceler personne :
+ *  - seulement qui a atteint la limite du jour la veille : il triait, il
+ *    aurait continué. Un jour sans tri, et il n'y a plus de rappel le
+ *    lendemain — rien ne se répète auprès de qui a décroché ;
+ *  - une notification par personne, quel que soit le nombre de ses listes
+ *    (la dernière où il a trié) ;
+ *  - sans bruit (canal « activite »), sans prénom.
+ */
+export async function prevenirRetourDuJour(maintenant = new Date()): Promise<{ personnes: number; jetons: number }> {
+  const hier = jourParis(new Date(maintenant.getTime() - 24 * 3600 * 1000))
+  const lignes = await q<{ user_id: string; jeton: string; langue: string | null; groupe_id: number; nom: string; jour: number }>(
+    `select b.user_id, a.jeton, u.langue, b.groupe_id, g.nom, g.quota_par_jour as jour
+       from bulletins b
+       join groupes g on g.id = b.groupe_id
+       join membres m on m.groupe_id = b.groupe_id and m.user_id = b.user_id
+       join utilisateurs u on u.id = b.user_id
+       join appareils a on a.user_id = b.user_id
+      where b.jour = ?1 and b.n_jour >= g.quota_par_jour and g.paye_le is null
+        and m.role <> 'observateur'
+      order by b.maj_le desc`, [hier])
+  // Une liste par personne : la première lue, la plus récente.
+  const liste = new Map<string, number>()
+  const parAvis = new Map<string, { avis: Avis; jetons: string[] }>()
+  for (const l of lignes) {
+    if (!liste.has(l.user_id)) liste.set(l.user_id, l.groupe_id)
+    if (liste.get(l.user_id) !== l.groupe_id) continue
+    const langue = langueDe(l.langue)
+    const cle = `${l.groupe_id}:${langue}`
+    if (!parAvis.has(cle)) {
+      parAvis.set(cle, { jetons: [], avis: {
+        titre: l.nom, corps: textesPush(langue).retour(Number(l.jour)),
+        chemin: `/g/${l.groupe_id}/swipe`, canal: 'activite'
+      } })
+    }
+    parAvis.get(cle)!.jetons.push(l.jeton)
+  }
+  const perimes: string[] = []
+  let jetons = 0
+  for (const { avis, jetons: js } of parAvis.values()) {
+    jetons += js.length
+    perimes.push(...await envoyer(js, avis))
+  }
+  if (perimes.length) await ecrire(`delete from appareils where jeton in ${DANS(1)}`, [perimes])
+  return { personnes: liste.size, jetons }
+}

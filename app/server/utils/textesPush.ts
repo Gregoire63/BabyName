@@ -21,6 +21,8 @@ export interface TextesPush {
   ajout: (pseudo: string) => string
   /** `n` : 25 au moins (PALIERS_AVANCE). */
   avance: (pseudo: string, n: number) => string
+  /** Le matin après le mur de la version gratuite (prevenirRetourDuJour). */
+  retour: (n: number) => string
 }
 
 const fr: TextesPush = {
@@ -32,7 +34,8 @@ const fr: TextesPush = {
   deblocage: 'Votre liste est débloquée : swipes illimités.',
   commentaire: p => `${p} a laissé un commentaire.`,
   ajout: p => `${p} a ajouté un prénom à trier.`,
-  avance: (p, n) => `${p} a jugé ${n} prénoms de plus que vous. Les accords vous attendent.`
+  avance: (p, n) => `${p} a jugé ${n} prénoms de plus que vous. Les accords vous attendent.`,
+  retour: n => `C’est reparti : ${n} nouveaux prénoms vous attendent aujourd’hui.`
 }
 
 const en: TextesPush = {
@@ -44,7 +47,8 @@ const en: TextesPush = {
   deblocage: 'Your list is unlocked: unlimited swipes.',
   commentaire: p => `${p} left a comment.`,
   ajout: p => `${p} added a name for you to sort.`,
-  avance: (p, n) => `${p} has rated ${n} more names than you. Your matches are waiting.`
+  avance: (p, n) => `${p} has rated ${n} more names than you. Your matches are waiting.`,
+  retour: n => `You’re back on: ${n} new names are waiting for you today.`
 }
 
 const de: TextesPush = {
@@ -56,7 +60,8 @@ const de: TextesPush = {
   deblocage: 'Ihre Liste ist freigeschaltet: unbegrenzt swipen.',
   commentaire: p => `${p} hat einen Kommentar hinterlassen.`,
   ajout: p => `${p} hat einen Namen zum Bewerten hinzugefügt.`,
-  avance: (p, n) => `${p} hat ${n} Namen mehr bewertet als Sie. Ihre Matches warten auf Sie.`
+  avance: (p, n) => `${p} hat ${n} Namen mehr bewertet als Sie. Ihre Matches warten auf Sie.`,
+  retour: n => `Es geht weiter: Heute warten ${n} neue Namen auf Sie.`
 }
 
 const nl: TextesPush = {
@@ -68,7 +73,8 @@ const nl: TextesPush = {
   deblocage: 'Uw lijst is ontgrendeld: onbeperkt swipen.',
   commentaire: p => `${p} heeft een reactie achtergelaten.`,
   ajout: p => `${p} heeft een naam toegevoegd om te beoordelen.`,
-  avance: (p, n) => `${p} heeft ${n} namen meer beoordeeld dan u. De matches wachten op u.`
+  avance: (p, n) => `${p} heeft ${n} namen meer beoordeeld dan u. De matches wachten op u.`,
+  retour: n => `Het kan weer: vandaag wachten ${n} nieuwe namen op u.`
 }
 
 const sv: TextesPush = {
@@ -80,7 +86,8 @@ const sv: TextesPush = {
   deblocage: 'Er lista är upplåst: obegränsat med swipes.',
   commentaire: p => `${p} har lämnat en kommentar.`,
   ajout: p => `${p} har lagt till ett namn att bedöma.`,
-  avance: (p, n) => `${p} har bedömt ${n} namn fler än du. Matcherna väntar på dig.`
+  avance: (p, n) => `${p} har bedömt ${n} namn fler än du. Matcherna väntar på dig.`,
+  retour: n => `Nu kör vi igen: ${n} nya namn väntar på dig i dag.`
 }
 
 const nb: TextesPush = {
@@ -92,12 +99,17 @@ const nb: TextesPush = {
   deblocage: 'Listen deres er låst opp: ubegrenset med sveip.',
   commentaire: p => `${p} har lagt igjen en kommentar.`,
   ajout: p => `${p} har lagt til et navn som skal vurderes.`,
-  avance: (p, n) => `${p} har vurdert ${n} flere navn enn deg. Matchene venter på deg.`
+  avance: (p, n) => `${p} har vurdert ${n} flere navn enn deg. Matchene venter på deg.`,
+  retour: n => `Nå er det i gang igjen: ${n} nye navn venter på deg i dag.`
 }
 
 /** « 25 ocenionych imion » / « 22 ocenione imiona ». */
 const imionPl = (n: number) => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
   ? `${n} ocenione imiona` : `${n} ocenionych imion`
+
+/** « 15 nowych imion » / « 22 nowe imiona ». */
+const nowychPl = (n: number) => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
+  ? 'nowe imiona' : 'nowych imion'
 
 const pl: TextesPush = {
   accordTitre: 'Nowe dopasowanie',
@@ -108,7 +120,8 @@ const pl: TextesPush = {
   deblocage: 'Wasza lista jest odblokowana: przesuwanie bez limitu.',
   commentaire: p => `Nowy komentarz od: ${p}.`,
   ajout: p => `Nowe imię do oceny od: ${p}.`,
-  avance: (p, n) => `${p} ma o ${imionPl(n)} więcej niż Ty. Dopasowania czekają.`
+  avance: (p, n) => `${p} ma o ${imionPl(n)} więcej niż Ty. Dopasowania czekają.`,
+  retour: n => `Możesz wracać: dziś masz ${n} ${nowychPl(n)} do oceny.`
 }
 
 /** « par 25 vārdiem » / « par 21 vārdu ». */
@@ -123,7 +136,8 @@ const lv: TextesPush = {
   deblocage: 'Jūsu saraksts ir atbloķēts: neierobežota vērtēšana.',
   commentaire: p => `${p} atstāja komentāru.`,
   ajout: p => `${p} pievienoja vārdu izvērtēšanai.`,
-  avance: (p, n) => `${p} Jūs apsteidz par ${vardiemLv(n)}. Sakritības Jūs gaida.`
+  avance: (p, n) => `${p} Jūs apsteidz par ${vardiemLv(n)}. Sakritības Jūs gaida.`,
+  retour: n => `Var turpināt: šodien Jūs gaida ${n} jauni vārdi.`
 }
 
 const TEXTES_PUSH: Record<LangueCompte, TextesPush> = { fr, en, de, nl, sv, nb, pl, lv }

@@ -48,6 +48,14 @@ export default defineEventHandler(async (e) => {
     return { ok: true, compteurs_effaces: r.changes }
   }
 
+  if (action === 'hier') {
+    // Aujourd'hui devient hier : le rappel du matin (tasks/rappel) s'essaie
+    // sans attendre le lendemain.
+    const hier = jourParis(new Date(Date.now() - 24 * 3600 * 1000))
+    const r = await b.ecrire(`update bulletins set jour = ?2 where jour = ?1`, [jourParis(), hier])
+    return { ok: true, bulletins: r.changes }
+  }
+
   if (action === 'quotas-a-zero') {
     // Le depart compte dans les bulletins ET dans les archives (migration 0005).
     await b.lot([

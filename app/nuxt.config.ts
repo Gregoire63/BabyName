@@ -174,8 +174,9 @@ export default defineNuxtConfig({
     // (voir server/plugins/reflet-metadonnees.ts). La liste s'ajoute à celle
     // de Nitro.
     moduleSideEffects: ['reflect-metadata'],
-    // La purge RGPD, chaque nuit à 3 h 17 UTC. La MÊME expression doit figurer
-    // dans wrangler.jsonc (triggers.crons) : c'est elle qui réveille le Worker.
-    scheduledTasks: { '17 3 * * *': ['purge'] }
+    // La purge RGPD, chaque nuit à 3 h 17 UTC ; le rappel du matin
+    // (tasks/rappel) à 7 h 31 UTC. Les MÊMES expressions doivent figurer dans
+    // wrangler.jsonc (triggers.crons) : ce sont elles qui réveillent le Worker.
+    scheduledTasks: { '17 3 * * *': ['purge'], '31 7 * * *': ['rappel'] }
   }
 })

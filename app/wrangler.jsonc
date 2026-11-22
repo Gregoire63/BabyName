@@ -60,7 +60,7 @@
 
   // La purge RGPD, chaque nuit : la MÊME expression que scheduledTasks dans
   // nuxt.config.ts (c'est elle qui choisit la tâche à lancer).
-  "triggers": { "crons": ["17 3 * * *"] },
+  "triggers": { "crons": ["17 3 * * *", "31 7 * * *"] },
 
   // Le domaine : la zone babynamed.fr est chez Cloudflare (serveurs DNS
   // changés chez OVH, qui reste le registrar). « custom_domain » : Cloudflare

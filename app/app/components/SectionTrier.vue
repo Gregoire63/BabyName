@@ -445,6 +445,57 @@ watch(bloqueGratuit, (b, avant) => { if (b && !avant && aVoteIci) proposerOffre(
 watch(() => props.actif, (a, avant) => { if (a && avant === false) proposerOffre(250) })
 onUnmounted(() => clearTimeout(minuteurOffre))
 
+/**
+ * Seul dans la liste, au 50e prénom jugé : on propose d'inviter l'autre
+ * parent. C'est là que l'app prend son sens (les accords), et c'est le
+ * moment où l'on a assez trié pour y croire, avant que le mur ne tombe.
+ * Une fois par liste, sous un vote (pas au chargement), jamais par-dessus
+ * une autre feuille. Le mur, lui, garde un bouton pour qui le veut.
+ */
+const SEUIL_INVITATION = 50
+const decideurs = computed(() => (g.etat.value?.avancement ?? []).filter((m: any) => m.role !== 'observateur'))
+const seulIci = computed(() => !jObserve.value && decideurs.value.length <= 1
+  && !!g.etat.value?.groupe?.code_invitation)
+const mesJuges = computed(() => {
+  const moi = g.etat.value?.moi?.user_id
+  return Number((g.etat.value?.avancement ?? []).find((m: any) => m.user_id === moi)?.votes ?? 0)
+})
+const inviterOuvert = ref(false)
+const cleInvite = () => `pr_invite_${g.gid}`
+let inviteSession = false
+let minuteurInvite: any = null
+function invitationDejaVue() {
+  if (inviteSession) return true
+  try { return !!localStorage.getItem(cleInvite()) } catch { return false }
+}
+watch(mesJuges, (n, avant) => {
+  if (!aVoteIci || n < SEUIL_INVITATION || (avant ?? 0) >= SEUIL_INVITATION) return
+  if (!seulIci.value || invitationDejaVue()) return
+  clearTimeout(minuteurInvite)
+  minuteurInvite = setTimeout(() => {
+    if (!props.actif || !seulIci.value || invitationDejaVue()) return
+    if (document.querySelector('[aria-modal="true"]')) return
+    inviteSession = true
+    try { localStorage.setItem(cleInvite(), '1') } catch { /* mémoire seule */ }
+    inviterOuvert.value = true
+  }, 700)
+})
+onUnmounted(() => clearTimeout(minuteurInvite))
+
+/** Le mur ne laisse pas repartir les mains vides : ce que j'ai aimé. */
+const mesCoups = computed(() => {
+  const moi = g.etat.value?.moi?.user_id
+  const vus = new Set<string>()
+  const r: string[] = []
+  for (const v of [...(g.votes.value ?? [])].reverse()) {
+    if (v.user_id !== moi || v.valeur !== 2 || vus.has(v.prenom)) continue
+    vus.add(v.prenom); r.push(v.prenom)
+  }
+  return r
+})
+const APERCU = 8
+const push = usePush()
+
 // Bloque devant le mur : si l'autre parent paie pendant ce temps, le mur doit
 // tomber tout seul. Une relecture legere toutes les 15 s, seulement ici,
 // seulement ecran allume (le retour sur l'app, lui, relit dans VueGroupe).
@@ -960,9 +1011,35 @@ async function confirmerFamille() {
         <p style="margin:0">
           {{ $t(vente.ouverte ? 'SectionTrier.demainMatinGratuit' : 'SectionTrier.demainMatin', { n: quotaServeur?.limite_jour ?? '' }) }}
         </p>
-        <p v-if="nbAccords" class="bilan">
+        <!-- Seul, les « accords » ne sont que ses propres coups de cœur : la
+             liste ci-dessous les dit mieux. -->
+        <p v-if="nbAccords && !(seulIci && mesCoups.length)" class="bilan">
           <strong>{{ nbAccords }}</strong> {{ $t('SectionTrier.accordsDeja', { n: nbAccords }) }}
         </p>
+        <div v-if="mesCoups.length" class="coups">
+          <p class="mini doux" style="margin:0">{{ $t('SectionTrier.coupsTitre', { n: mesCoups.length }) }}</p>
+          <ul class="puces">
+            <li v-for="nom in mesCoups.slice(0, APERCU)" :key="nom">
+              <button type="button" class="puce" @click="g.ouvrirFiche(nom)">{{ nom }}</button>
+            </li>
+            <li v-if="mesCoups.length > APERCU" class="mini doux plus">
+              {{ $t('SectionTrier.coupsPlus', { n: mesCoups.length - APERCU }) }}
+            </li>
+          </ul>
+        </div>
+        <template v-if="seulIci">
+          <p class="mini doux" style="margin:0">{{ $t('SectionTrier.murInviterTexte') }}</p>
+          <button type="button" class="btn" :class="vente.ouverte ? 'btn-0' : 'btn-1'" @click="inviterOuvert = true">
+            {{ $t('SectionTrier.murInviter') }}
+          </button>
+        </template>
+        <p v-if="push.etat.value === 'actif'" class="mini doux" style="margin:0">
+          {{ $t('SectionTrier.rappelActif') }}
+        </p>
+        <button v-else-if="push.etat.value === 'a-demander'" type="button" class="btn btn-0 mini"
+                @click="push.activer()">
+          {{ $t('SectionTrier.rappelDemander') }}
+        </button>
         <template v-if="vente.ouverte">
           <p class="mini doux" style="margin:0">
             {{ $t('SectionTrier.debloquerTexte', { prix: prixListe }) }}
@@ -1070,6 +1147,8 @@ async function confirmerFamille() {
 
     <FeuilleTempete v-if="tempeteDe" :p="tempeteDe" @fermer="tempeteDe = null" />
 
+    <FeuilleInviter v-if="inviterOuvert" @fermer="inviterOuvert = false" />
+
 
     <Transition name="confirme">
     <div v-if="familleAEcarter" class="voile-confirme" @click.self="familleAEcarter = null">
@@ -1096,6 +1175,11 @@ async function confirmerFamille() {
 
 <style scoped>
 .confirme:focus { outline: none; }
+.coups { display: grid; gap: 8px; justify-items: center; }
+.puces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.puce { font: inherit; font-weight: 600; padding: 6px 12px; min-height: 36px; border-radius: var(--pastille);
+        border: 1px solid var(--trait); background: var(--carte); color: var(--texte); cursor: pointer; }
+.puces .plus { align-self: center; }
 .bilan { margin: 0; padding: 8px 14px; border-radius: var(--pastille);
   background: color-mix(in srgb, var(--menthe) 45%, var(--carte)); color: var(--texte); }
 .ecran { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 340px; }
