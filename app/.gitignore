@@ -38,3 +38,5 @@ public/sv/
 public/nb/
 public/pl/
 public/lv/
+# Genere par scripts/sitemap-retirees.mjs (temporaire, pages en noindex)
+public/sitemap-retirees.xml
