@@ -108,7 +108,8 @@
           }
         }
       ],
-      "./plugins/android-r8"
+      "./plugins/android-r8",
+      "expo-sharing"
     ],
     "extra": {
       "eas": {
