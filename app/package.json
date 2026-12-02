@@ -30,6 +30,11 @@
     "playwright": "^1.65.0",
     "wrangler": "^4.141.0"
   },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.1"
+    }
+  },
   "engines": {
     "node": ">=20.18"
   }
