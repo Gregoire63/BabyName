@@ -9,6 +9,7 @@ python3 pipeline/enrich_wiktionary.py      # Wiktionnaire FR : sens        GRATU
 python3 pipeline/enrich_wiktionary_en.py   # Wiktionnaire EN : origine     GRATUIT
 python3 pipeline/merge_enrichissement.py   # -> data/build/prenoms_final.csv
 python3 pipeline/export_catalogue.py       # -> app/public/data/catalogue.json(.gz)
+python3 pipeline/export_sens_llm.py        # -> app/scripts/donnees/sens-llm.json : sens écrit par le LLM seul
                                            #    + Québec, Belgique, Suisse (pipeline/francophonie.py)
 python3 pipeline/historiques.py            # -> app/scripts/donnees/historiques.json : sens et origine
                                            #    des prénoms INSEE hors catalogue (Josette, Ginette…)

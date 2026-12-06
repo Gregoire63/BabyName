@@ -33,6 +33,18 @@
  *    quand il n'y en a pas (essai-seo).
  */
 export const SEUIL_DEMANDE = 15
+/**
+ * 3. SENS ÉCRIT PAR LE LLM (06/12/2026). 70 % des fiches indexables avaient un
+ *    sens écrit par Claude seul, sans source citable ni relecture (Wikidata ne
+ *    donne que la langue d'usage) : la règle « contenu produit à grande
+ *    échelle » de Google vise exactement ça. Un tel sens ne suffit plus à
+ *    porter une fiche : il faut SEUIL_DEMANDE_LLM naissances en trois ans (au
+ *    lieu de SEUIL_DEMANDE ou d'un pic ancien), ou un prénom connu, ou une
+ *    fiche que Google montrait. La liste : SENS_LLM_FICHIER, refaite par
+ *    pipeline/export_sens_llm.py ; un sens saisi à la main en sort.
+ */
+export const SEUIL_DEMANDE_LLM = 50
+export const SENS_LLM_FICHIER = 'scripts/donnees/sens-llm.json'
 export const PIC_DEMANDE = 1
 export const SEUIL_CONNU = 150
 export const PIC_CONNU = 2
@@ -64,11 +76,11 @@ export function lireSens(m) {
  * naissances, depuis 1986 ; histoire : naissances depuis 1900 (0 sans
  * histoire) ; vue : Google la montrait (FICHES_VUES_FICHIER).
  */
-export function ficheIndexable(p, { pic = 0, histoire = 0, vue = false } = {}) {
+export function ficheIndexable(p, { pic = 0, histoire = 0, vue = false, llm = false } = {}) {
   const dit = !!p.m || (p.g?.length ?? 0) > 0
   if (!dit) return false                                   // mince
   const sensFiable = !!p.m && p.g.length > 0 && p.cf >= 1
-  const demande = p.n >= SEUIL_DEMANDE || pic >= PIC_DEMANDE
+  const demande = llm ? p.n >= SEUIL_DEMANDE_LLM : (p.n >= SEUIL_DEMANDE || pic >= PIC_DEMANDE)
   const connu = p.n >= SEUIL_CONNU || pic >= PIC_CONNU || histoire >= HISTOIRE_CONNUE
   return (sensFiable && demande) || connu || vue
 }

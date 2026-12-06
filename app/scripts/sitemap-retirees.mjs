@@ -21,8 +21,16 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync, statSync 
 import { resolve, relative, sep } from 'node:path'
 
 export const RETIREES_ACTIF = true
-/** La date annoncée : le dernier retrait (plan B, 16/11). */
-const RETRAIT = '2026-11-16'
+/**
+ * La date annoncée : celle du retrait de chaque page. Les pages déjà en
+ * noindex au 16/11 (plan B) gardent cette date (scripts/donnees/
+ * retirees-2026-11-16.json) ; les autres sont sorties le 06/12 (sens écrit
+ * par le LLM seul, scripts/indexation.mjs) ou après.
+ */
+const RETRAIT_PLAN_B = '2026-11-16'
+const RETRAIT_LLM = '2026-12-06'
+const DEJA = new Set(JSON.parse(readFileSync(resolve(import.meta.dirname, 'donnees/retirees-2026-11-16.json'), 'utf8')).urls)
+const dateRetrait = u => DEJA.has(u) ? RETRAIT_PLAN_B : RETRAIT_LLM
 const SITE = 'https://babynamed.fr'
 
 const RACINE = resolve(import.meta.dirname, '..')
@@ -65,7 +73,7 @@ if (doublons.length) throw new Error(`[sitemap-retirees] ${doublons.length} page
 
 writeFileSync(FICHIER, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${listees.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${RETRAIT}</lastmod></url>`).join('\n')}
+${listees.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${dateRetrait(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `)
 console.log(`[sitemap-retirees] ${listees.length} pages en noindex listées (temporaire, à envoyer dans la Search Console)`)
