@@ -103,7 +103,12 @@ async function envoyer(jetons: string[], avis: Avis): Promise<string[]> {
     const tickets = ((await r.json().catch(() => null)) as any)?.data
     if (!Array.isArray(tickets)) continue
     tickets.forEach((t: any, k: number) => {
-      if (t?.status === 'error' && t?.details?.error === 'DeviceNotRegistered' && lot[k]) perimes.push(lot[k]!)
+      if (t?.status !== 'error') return
+      if (t?.details?.error === 'DeviceNotRegistered' && lot[k]) perimes.push(lot[k]!)
+      // Les autres erreurs ne viennent pas du téléphone mais de la config
+      // (InvalidCredentials : clé FCM ou APNs absente chez Expo, 07/12/2026 —
+      // aucune notification Android n'était jamais partie). On les dit.
+      else console.warn('[push] refusé par Expo :', t?.details?.error ?? '?', '-', t?.message ?? '')
     })
   }
   return perimes
