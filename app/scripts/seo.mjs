@@ -1950,7 +1950,7 @@ ecrire(APP, page({
 <p class="sous">${MARQUE} trouve les prénoms sur lesquels vous êtes d’accord, sans que l’un décide pour l’autre.</p>
 <a class="b" href="/">Commencer gratuitement</a></section>
 
-<p class="chapo">${MARQUE} est une application web gratuite pour choisir le prénom de votre bébé à deux. Chacun juge les prénoms de son côté, sans voir l’avis de l’autre ; l’application ne vous montre que ceux que vous aimez tous les deux.</p>
+<p class="chapo">${MARQUE} est une application gratuite pour choisir le prénom de votre bébé à deux, sur iPhone, sur Android et dans le navigateur. Chacun juge les prénoms de son côté, sans voir l’avis de l’autre ; l’application ne vous montre que ceux que vous aimez tous les deux.</p>
 
 <div class="chiffres">
 <div><b>${nf(d.n)}</b><span>prénoms, naissances INSEE de ${AN0} à ${AN1}</span></div>
@@ -2010,11 +2010,11 @@ const premiere = s => tetes.filter(x => x.sexe === s).sort((a, b) => b.n - a.n)[
 const [fille, garcon] = [premiere('f'), premiere('m')]
 writeFileSync(resolve(SORTIE, 'llms.txt'), `# ${MARQUE}
 
-> Application web française pour choisir le prénom de son bébé à deux, sans s’influencer : chacun juge les prénoms de son côté, à l’aveugle, et l’application ne montre que ceux que tout le monde aime. ${nf(d.n)} prénoms, avec les naissances INSEE en France de ${AN0} à ${AN1}.
+> Application française (iPhone, Android et navigateur) pour choisir le prénom de son bébé à deux, sans s’influencer : chacun juge les prénoms de son côté, à l’aveugle, et l’application ne montre que ceux que tout le monde aime. ${nf(d.n)} prénoms, avec les naissances INSEE en France de ${AN0} à ${AN1}.
 
 - Gratuit : ${QUOTA_DEPART} prénoms pour commencer, puis ${QUOTA_JOUR} par jour, sans jamais être bloqué. Option à ${PRIX} TTC par liste, débloquée pour la vie, pour tous ses membres (tri sans limite, essai avec le nom de famille, projection dans une classe, explication des désaccords, observateurs). Elle s'offre aussi, sans compte : un code cadeau valable ${CADEAU_ANS} ans (${SITE}/offrir).
 - Aucun mot de passe (passkey ou lien par e-mail, adresse facultative) ; aucune publicité, aucune mesure d’audience, aucun cookie tiers.
-- Dans le navigateur, sur téléphone ou ordinateur, installable sur l’écran d’accueil ; l’autre parent rejoint la liste par un lien.
+- Sur iPhone${APP_IOS ? ` (App Store : ${APP_IOS})` : ''}, sur Android${APP_ANDROID ? ` (Google Play : ${APP_ANDROID})` : ''} et dans le navigateur, sur téléphone ou ordinateur ; l’autre parent rejoint la liste par un lien.
 - Une fiche publique par prénom : signification (avec son niveau de certitude), origine, courbe des naissances depuis ${AN0}, tendance, graphies qui se prononcent pareil, prénoms proches.
 
 ## Application
@@ -2034,6 +2034,8 @@ writeFileSync(resolve(SORTIE, 'llms.txt'), `# ${MARQUE}
 - [Prénoms rétro de filles qui reviennent](${SITE}/prenoms/retro/filles/) et [de garçons](${SITE}/prenoms/retro/garcons/): à leur sommet avant 1950, oubliés, de nouveau donnés
 - [Prénoms par décennie](${SITE}/prenoms/annees/): les 100 plus donnés de chaque décennie depuis ${H0}, filles et garçons
 - [Prénoms par origine](${SITE}/prenoms/origines/): ${listesOrigines.length} origines, de la plus représentée à la plus rare
+- [Prénoms de filles en 2027](${SITE}/prenoms/2027/filles/) et [de garçons](${SITE}/prenoms/2027/garcons/): projection d’après l’INSEE, avec l’erreur de la méthode rejouée sur cinq millésimes
+- [Prénoms dans le monde](${SITE}/prenoms/monde/): les plus donnés dans 16 pays (Belgique, Suisse, Québec…), d’après les instituts officiels, avec les naissances en France en regard
 - Exemples de fiches : [${fille.l}](${SITE}${url(fille)}), [${garcon.l}](${SITE}${url(garcon)})
 
 ## Optional
