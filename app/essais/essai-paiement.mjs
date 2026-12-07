@@ -23,7 +23,11 @@ const page = await ctx.newPage()
 const erreurs = []
 page.on('pageerror', e => { erreurs.push(e.message); console.log('   [err]', e.message) })
 const net = []
-page.on('request', r => net.push(r.url()))
+const compteurs = []
+page.on('request', r => {
+  net.push(r.url())
+  if (/\/api\/compteurs$/.test(r.url())) compteurs.push(JSON.parse(r.postData() || '{}').evenement)
+})
 
 const plat = async sel => (await page.locator(sel).first().innerText().catch(() => ''))
   .replace(/\s+/g, ' ').trim()
@@ -107,6 +111,14 @@ await page.waitForTimeout(1200)
 const apres = await plat('.feuille-corps')
 const phrase = (apres.match(/Le paiement n[’']est pas encore ouvert[^.]*\.|Le paiement est momentanément indisponible[^.]*\./i) ?? [''])[0]
 dit(!!phrase, `sans clé Stripe, l’écran l’annonce au lieu de planter : « ${phrase} »`)
+// --- le tunnel compté sans pistage (api/compteurs, migration 0015) ---------
+dit(compteurs.filter(x => x === 'offre').length === 1, `l’offre affichée est comptée une fois (${compteurs.join(', ')})`)
+dit(compteurs.filter(x => x === 'debloquer').length === 1, 'deux touchers du bouton (case oubliée, puis cochée) comptent un seul clic')
+const essaisCompteur = await page.evaluate(async () => {
+  const p = b => fetch('/api/compteurs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.status)
+  return { mauvais: await p({ evenement: 'achat' }), qui: await p({ evenement: 'offre', utilisateur: 'x' }) }
+})
+dit(essaisCompteur.mauvais === 400 && essaisCompteur.qui === 200, `un événement inconnu est refusé (${essaisCompteur.mauvais}), un champ de trop ignoré`)
 dit(!net.some(u => /stripe\.com/.test(u)),
     'le navigateur n’a contacté aucun tiers de paiement (la session se crée côté serveur)')
 

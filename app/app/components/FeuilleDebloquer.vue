@@ -152,6 +152,17 @@ let sondage: any = null
 // Pas pendant mon propre achat : la liste se débloque AVANT que la feuille
 // d'Apple ait rendu la main, et l'on m'annoncerait un instant que « quelqu'un »
 // (moi) vient de la débloquer. L'achat dira lui-même comment il a fini.
+/**
+ * Le tunnel de vente, compté sans pistage (api/compteurs, migration 0015) :
+ * un total par jour et plateforme, rien sur qui. « offre » : la feuille
+ * s'ouvre ; « debloquer » : on touche son bouton. Un échec ne gêne personne.
+ */
+function compter(evenement: 'offre' | 'debloquer') {
+  $fetch('/api/compteurs', { method: 'POST', body: { evenement } }).catch(() => null)
+}
+onMounted(() => compter('offre'))
+let toucheCompte = false
+
 onMounted(() => { relireStatut(); sondage = setInterval(() => { if (!envoi.value) relireStatut() }, 4000) })
 onUnmounted(() => clearInterval(sondage))
 
@@ -202,6 +213,9 @@ async function acheterDansLApp() {
 
 async function payer() {
   if (envoi.value) return
+  // Une fois par ouverture : un second toucher (case oubliée, erreur) ne
+  // fait pas un second acheteur.
+  if (!toucheCompte) { toucheCompte = true; compter('debloquer') }
   if (parApple.value) return acheterDansLApp()
   // Un déblocage d'avance ne s'achète pas : pas d'accord à donner.
   if (!accord.value && !avance.value) {
