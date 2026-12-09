@@ -86,7 +86,7 @@ function remplacer(h, motif, par, quoi) {
   return h.replace(motif, () => par)
 }
 
-function page({ chemin, titre, description, fil, corps, jsonld = [], style = '', script = '' }) {
+function page({ chemin, titre, description, fil, corps, jsonld = [], style = '', script = '', rubrique = '' }) {
   // script : l'ADRESSE d'un fichier. Les pages statiques n'executent aucun
   // script en ligne (politique de contenu, server/entetes-securite.ts).
   const canon = SITE + chemin
@@ -106,6 +106,7 @@ function page({ chemin, titre, description, fil, corps, jsonld = [], style = '',
   h = remplacer(h, /<\/head>/, ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')
     + (style ? `\n<style>${style}</style>` : '') + '\n</head>', '</head>')
   h = h.replace(/ aria-current="page"/g, '')
+  if (rubrique) h = h.replace(`<li><a href="${rubrique}">`, `<li><a href="${rubrique}" aria-current="page">`)
   const ariane = `<nav class="fil" aria-label="Fil d'Ariane">${bc.map((x, i) =>
     i < bc.length - 1 ? `<a href="${x.u}">${esc(x.n)}</a>` : esc(x.n)).join(' › ')}</nav>`
   h = remplacer(h, /<main class="l" id="contenu">[\s\S]*<\/main>/,
@@ -482,6 +483,7 @@ function liensPartout() {
 <li><a href="/prenoms/courts/filles/">Courts (filles)</a></li><li><a href="/prenoms/courts/garcons/">Courts (garçons)</a></li>
 <li><a href="/prenoms/composes/filles/">Composés (filles)</a></li><li><a href="/prenoms/composes/garcons/">Composés (garçons)</a></li>
 <li><a href="/prenoms/mixtes/">Mixtes</a></li>
+<li><a href="${CARTE}">Carte par région et département</a></li>
 ${listes.filter(L => L.fin).map(L => `<li><a href="${L.chemin}">${esc(L.h1.replace('Prénoms de ', '').replace(/^./, ch => ch.toUpperCase()))}</a></li>`).join('\n')}
 </ul></section>`
     const avant = h
@@ -490,6 +492,153 @@ ${listes.filter(L => L.fin).map(L => `<li><a href="${L.chemin}">${esc(L.h1.repla
     writeFileSync(portail, h)
   }
   return { n, rates }
+}
+
+// ---------------------------------------------------------------- carte
+// Donnees : pipeline/carte.py (INSEE par region et departement, 1900-2025).
+// Pas de commune : l'INSEE ne les publie pas (secret statistique).
+const CARTE = '/prenoms/carte/'
+const CARTE_STYLE = `.carte-app{--c0:#ecbbb6;--c1:#9cc5e0;--c2:#f1d58a;--c3:#b9d7a8;--c4:#c9bde6;--c5:#f2b38f;--c6:#8fd0c3;--c7:#e7a3c4;--c8:#d6c7a1;--c9:#a9b4e8;--c-autre:#d9d4cf;--c-vide:var(--surface);display:grid;gap:12px;margin:8px 0 0}
+@media (prefers-color-scheme:dark){.carte-app{--c0:#7d4a52;--c1:#2f5a7a;--c2:#7a6427;--c3:#45663a;--c4:#544a7d;--c5:#7d4f33;--c6:#2f6b61;--c7:#7a3f5f;--c8:#655a3c;--c9:#3e4a85;--c-autre:#3a3d52}}
+@media (min-width:1080px){.carte-app{margin-left:calc(50% - 510px);margin-right:calc(50% - 510px);grid-template-columns:minmax(0,1fr) 310px;grid-template-areas:"cmd cmd" "niv niv" "scene pan" "dom pan" "leg pan";align-items:start}.c-commandes{grid-area:cmd}.c-niveau{grid-area:niv}.c-scene{grid-area:scene}.c-dom{grid-area:dom}.c-pied{grid-area:leg}.c-panneau{grid-area:pan;position:sticky;top:16px}}
+.c-commandes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.c-pied{display:grid;gap:8px}
+.c-sexe{display:inline-flex;align-items:center;gap:2px;justify-self:start;border:1px solid var(--trait-fort);border-radius:999px;padding:3px;font-size:14px}
+.c-sexe span{padding:0 8px 0 10px;color:var(--doux)}
+.c-sexe button{min-height:32px!important;padding:4px 12px!important}
+.c-sexe button,.c-lire,.c-recentrer{font:inherit;font-weight:700;border:0;background:none;color:var(--texte);padding:6px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.c-sexe button[aria-pressed=true]{background:var(--bouton);color:var(--sur-bouton)}
+.c-lire,.c-recentrer{border:1px solid var(--trait-fort)!important}
+.c-lire[aria-pressed=true]{background:var(--bouton);color:var(--sur-bouton)}
+.c-annee{display:flex;align-items:center;gap:10px;flex:1 1 240px}
+.c-valeur{font:400 30px/1 var(--serif);min-width:2.4em;font-variant-numeric:tabular-nums}
+.c-curseur{flex:1;accent-color:var(--bouton);min-height:40px}
+.c-niveau{margin:0;font-size:14px;color:var(--doux)}
+.c-scene{position:relative;aspect-ratio:1000/940;border-radius:24px;background:var(--surface);overflow:hidden}
+.carte-svg{display:block;width:100%;height:100%}
+.carte-etat{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:var(--doux)}
+.c-z{stroke:var(--fond);vector-effect:non-scaling-stroke;cursor:pointer;outline:none;transition:fill .45s ease-out,opacity .45s,fill-opacity .45s}
+.c-d{stroke-width:.7}.c-r{stroke-width:1.8}
+.c-prof .c-r{fill-opacity:0;pointer-events:none;stroke-width:2.6}
+.c-z:hover,.c-z:focus-visible{filter:brightness(1.07) saturate(1.15)}
+.c-trait{fill:none;stroke:var(--texte);stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none;animation:c-trait .5s ease-out}
+@keyframes c-trait{from{stroke-opacity:0;stroke-width:8}}
+.c-hors{opacity:.32}
+.c-e{fill:var(--texte);font-weight:800;line-height:1.2;paint-order:stroke;stroke:var(--fond);stroke-linejoin:round;pointer-events:none}
+.c-an{font:400 72px var(--serif);fill:var(--texte);opacity:.16;pointer-events:none}
+.c-bulle{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:var(--texte);color:var(--fond);padding:6px 10px;border-radius:10px;font-size:14px;line-height:1.35;max-width:170px}
+.c-dom{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.c-dom button{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:6px;align-items:center;text-align:left;font:inherit;background:var(--surface);border:1px solid var(--trait);border-radius:14px;padding:6px 8px 6px 6px;color:var(--texte);cursor:pointer}
+.c-dom svg{grid-row:span 2;width:32px;height:26px}
+.c-dom path{stroke:var(--texte);stroke-width:.5;transition:fill .35s}
+.c-dom span{font-size:12px;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-dom b{font-size:15px}
+.c-dom .c-sel{border-color:var(--texte);box-shadow:inset 0 0 0 1px var(--texte)}
+.c-legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-size:14px}
+.c-legende i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.c-legende small{color:var(--doux)}
+.c-panneau{padding:16px 18px;border-radius:20px;background:var(--fond);border:1px solid var(--trait)}
+.c-panneau h2{margin:4px 0 0;font-size:22px;line-height:1.2}
+.c-sous{margin:2px 0 10px;font-size:14px;color:var(--doux)}
+.c-top{width:100%;border-collapse:collapse;font-size:15px;line-height:1.25;table-layout:fixed}
+.c-top th{padding:0 6px 6px 0;text-align:left;font-size:13px;font-weight:800;color:var(--doux)}
+.c-top th:first-child,.c-top td:first-child{width:1.7em}
+.c-top td{padding:6px 6px 6px 0;border-top:1px solid var(--trait);vertical-align:top;overflow-wrap:anywhere}
+.c-top td:first-child{color:var(--doux);font-size:13px;font-variant-numeric:tabular-nums}
+.c-top small{display:block;font-size:12px;color:var(--doux);font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.c-fil{font-size:13px;color:var(--doux)}.c-fil button{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
+.c-deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.c-deux h3{margin:0 0 6px;font-size:15px}.c-deux ol{margin:0;padding-left:1.2em}.c-deux li{margin:0 0 8px}
+.c-deux small{display:block;color:var(--doux);font-size:13px}
+.c-aide,.c-rien{font-size:14px;color:var(--doux);margin:10px 0 0}
+.bloc details summary{cursor:pointer;font-weight:800}`
+
+async function scriptCarte() {
+  const esbuild = await import('esbuild')
+  const r = await esbuild.build({
+    entryPoints: [resolve(RACINE, 'scripts/carte-client.js')],
+    bundle: true, write: false, format: 'iife', minify: true, target: 'es2019'
+  })
+  return r.outputFiles[0].text
+}
+
+async function pageCarte() {
+  const fd = resolve(PUBLIC, 'data/carte/fr.json')
+  if (!existsSync(fd)) { console.warn('[seo-plus] data/carte/fr.json absent : pas de carte (lancer pipeline/carte.py)'); return }
+  const d = JSON.parse(readFileSync(fd, 'utf8'))
+  const [A0, A1] = d.annees
+  const slugs = new Set(T.map(p => p.slug))
+  const premier = (z, an, s) => {
+    const b = d.zones[z]?.a?.[an]?.[s === 'f' ? 0 : 1]
+    if (!b) return null
+    const x = b
+    return { nom: d.noms[x[0]], n: x[1] }
+  }
+  const lien = p => {
+    if (!p) return '–'
+    const s = slugDe(p.nom)
+    return slugs.has(s) ? `<a href="/prenom/${s}/">${esc(p.nom)}</a>` : esc(p.nom)
+  }
+  const tri = niv => Object.entries(d.zones).filter(([, z]) => z.niveau === niv)
+    .sort((a, b) => a[1].nom.localeCompare(b[1].nom, 'fr'))
+  const regs = tri(1), dpts = tri(2)
+  // Faits calcules sur les donnees : le texte ne peut pas les contredire.
+  const distincts = s => new Set(dpts.map(([c]) => premier(c, A1, s)?.nom).filter(Boolean)).size
+  const nat = s => premier('FR', A1, s)
+  const enTete = (s, nom) => dpts.filter(([c]) => premier(c, A1, s)?.nom === nom).length
+  const ff = nat('f'), gg = nat('g')
+  const titre = `Carte des prénoms les plus donnés par région et département (${A0}-${A1})`
+  const description = `En ${A1}, ${ff.nom} et ${gg.nom} arrivent en tête en France, mais pas partout : ${distincts('f')} prénoms de filles et ${distincts('g')} de garçons mènent dans au moins un département. Carte animée de ${A0} à ${A1}, chiffres INSEE.`
+
+  const js = statique('carte', 'js', await scriptCarte())
+  const fiches = statique('fiches', 'txt', T.map(p => p.slug).join('\n'))
+  const ligne = ([c, z]) => `<tr><td>${esc(z.nom)}</td><td>${lien(premier(c, A1, 'f'))}</td><td>${lien(premier(c, A1, 'g'))}</td></tr>`
+  const decennies = []
+  for (let a = A0; a < A1; a += 10) decennies.push(a)
+  decennies.push(A1)
+
+  const corps = `<section class="hero court">${h1('Le prénom le plus donné, région par région')}<p class="sous">Choisissez une année entre ${A0} et ${A1}, filles ou garçons, puis zoomez : la carte passe des régions aux départements. Chiffres de naissances INSEE.</p></section>
+<div class="carte-app" id="carte-app" data-donnees="/data/carte/fr.json" data-regions="/data/carte/fr-regions.geojson" data-departements="/data/carte/fr-departements.geojson" data-detail="/data/carte/fr/" data-fiches="${fiches}">
+<div class="c-commandes">
+<label class="c-annee"><span class="c-valeur">${A1}</span><input class="c-curseur" type="range" min="${A0}" max="${A1}" value="${A1}" aria-label="Année"></label>
+<button type="button" class="c-lire" aria-pressed="false">▶ Lire</button>
+<button type="button" class="c-recentrer">France entière</button>
+</div>
+<p class="c-niveau" aria-live="polite"></p>
+<div class="c-scene"><svg class="carte-svg" role="img" aria-label="Carte de France : prénom en tête par région, puis par département au zoom"></svg><p class="carte-etat">Chargement de la carte…</p><div class="c-bulle" hidden></div></div>
+<div class="c-dom" role="group" aria-label="Outre-mer"></div>
+<div class="c-pied"><div class="c-sexe" role="group" aria-label="Couleurs selon"><span>Couleurs</span><button type="button" data-s="f" aria-pressed="true">♀&#xFE0E; filles</button><button type="button" data-s="g" aria-pressed="false">♂&#xFE0E; garçons</button></div><ul class="c-legende"></ul></div>
+<aside class="c-panneau" aria-live="polite"></aside>
+</div>
+<section class="bloc r"><h2>En ${A1}, région par région</h2>
+<p>En France, ${lien(ff)} (${nf(ff.n)} naissances) et ${lien(gg)} (${nf(gg.n)}) sont les prénoms les plus donnés en ${A1}. ${esc(ff.nom)} arrive en tête dans ${enTete('f', ff.nom)} départements sur ${dpts.length}, ${esc(gg.nom)} dans ${enTete('g', gg.nom)}.</p>
+<table><thead><tr><th>Région</th><th>Fille</th><th>Garçon</th></tr></thead><tbody>
+${regs.map(ligne).join('\n')}
+</tbody></table></section>
+<section class="bloc r"><h2>Par département</h2>
+<details><summary>Les ${dpts.length} départements en ${A1}</summary>
+<table><thead><tr><th>Département</th><th>Fille</th><th>Garçon</th></tr></thead><tbody>
+${dpts.map(ligne).join('\n')}
+</tbody></table></details></section>
+<section class="bloc r"><h2>En France depuis ${A0}</h2>
+<table><thead><tr><th>Année</th><th>Fille</th><th>Garçon</th></tr></thead><tbody>
+${decennies.map(a => `<tr><td>${a}</td><td>${lien(premier('FR', a, 'f'))}</td><td>${lien(premier('FR', a, 'g'))}</td></tr>`).join('\n')}
+</tbody></table></section>
+<section class="bloc r"><h2>D’où viennent ces chiffres</h2>
+<p>Fichier des prénoms de l’INSEE : naissances par prénom, sexe, année, région et département de naissance, de ${A0} à ${A1}. L’INSEE arrondit les effectifs et regroupe les prénoms trop rares, si bien qu’un petit département peut n’avoir aucun chiffre certaines années. Mayotte n’est comptée qu’à partir de 2012.</p>
+<p>Pourquoi pas par commune ? L’INSEE ne publie pas les prénoms à cette échelle : dans un village, savoir qu’un seul bébé s’appelle Anouk reviendrait à désigner une famille (secret statistique).</p>
+<p>Contours : Etalab, d’après IGN Admin Express (Licence Ouverte 2.0). Carte dessinée dans votre navigateur, sans fond de carte externe ni pistage.</p></section>
+${cta('carte')}`
+
+  ecrire(CARTE, page({
+    chemin: CARTE, titre, description, fil: [{ n: 'Carte', u: CARTE }], corps, style: CARTE_STYLE, script: js, rubrique: CARTE,
+    jsonld: [{
+      '@context': 'https://schema.org', '@type': 'Dataset', name: titre, description,
+      url: SITE + CARTE, inLanguage: 'fr-FR', temporalCoverage: `${A0}/${A1}`, spatialCoverage: { '@type': 'Place', name: 'France' },
+      isBasedOn: 'https://www.insee.fr/fr/statistiques/8595130', license: 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/',
+      creator: { '@type': 'Organization', name: MARQUE, url: SITE + '/' }
+    }]
+  }))
 }
 
 // ---------------------------------------------------------------- sitemap, llms.txt, IndexNow
@@ -504,7 +653,7 @@ function completer() {
   if (existsSync(llms)) {
     let t = readFileSync(llms, 'utf8')
     if (!t.includes(OUTIL)) {
-      t = t.trimEnd() + `\n\n## Outils et listes calculées\n- [Tester un prénom avec son nom de famille](${SITE}${OUTIL}): hiatus, sons qui butent, rime, initiales, syllabes ; gratuit, dans le navigateur\n- [Prénoms ${CIBLE}](${SITE}/prenoms/${CIBLE}/filles/): top 50 projeté d’après les naissances INSEE et leur tendance\n- [Prénoms courts](${SITE}/prenoms/courts/filles/), [composés](${SITE}/prenoms/composes/filles/), [mixtes](${SITE}/prenoms/mixtes/)\n- [Idée cadeau futurs parents](${SITE}${CADEAU}): offrir ${MARQUE}, ${PRIX}, sans compte\n`
+      t = t.trimEnd() + `\n\n## Outils et listes calculées\n- [Tester un prénom avec son nom de famille](${SITE}${OUTIL}): hiatus, sons qui butent, rime, initiales, syllabes ; gratuit, dans le navigateur\n- [Prénoms ${CIBLE}](${SITE}/prenoms/${CIBLE}/filles/): top 50 projeté d’après les naissances INSEE et leur tendance\n- [Prénoms courts](${SITE}/prenoms/courts/filles/), [composés](${SITE}/prenoms/composes/filles/), [mixtes](${SITE}/prenoms/mixtes/)\n- [Carte des prénoms par région et département](${SITE}${CARTE}): prénom en tête de 1900 à 2025, filles et garçons, d’après l’INSEE\n- [Idée cadeau futurs parents](${SITE}${CADEAU}): offrir ${MARQUE}, ${PRIX}, sans compte\n`
       writeFileSync(llms, t)
     }
   }
@@ -524,6 +673,7 @@ function completer() {
 
 await pageOutil()
 pageCadeau()
+await pageCarte()
 const { n, rates } = liensPartout()
 const ajoutees = completer()
-console.log(`[seo-plus] ${listes.length} listes, outil nom de famille, page cadeau ; liens ajoutés sur ${n} pages${rates ? ` (${rates} sans pied de page reconnu)` : ''} ; sitemap +${ajoutees} URL`)
+console.log(`[seo-plus] ${listes.length} listes, outil nom de famille, page cadeau, carte ; liens ajoutés sur ${n} pages${rates ? ` (${rates} sans pied de page reconnu)` : ''} ; sitemap +${ajoutees} URL`)

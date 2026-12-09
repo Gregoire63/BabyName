@@ -537,10 +537,23 @@ header.h .loupe svg,.cherche .champ-ligne>svg{width:22px;height:22px;flex:none;f
 nav.rubriques{background:var(--champ)}
 nav.rubriques ul{display:flex;gap:20px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
 nav.rubriques ul::-webkit-scrollbar{display:none}
-@media (max-width:400px){nav.rubriques ul{gap:8px}nav.rubriques a{font-size:14px}}
+@media (max-width:430px){nav.rubriques ul{gap:10px}nav.rubriques li a{font-size:13.5px}}
+@media (max-width:370px){nav.rubriques ul{gap:7px}nav.rubriques li a{font-size:12.5px}}
 nav.rubriques a{display:block;padding:8px 0 7px;border-bottom:2px solid transparent;white-space:nowrap;font-size:15px;font-weight:800;line-height:1.3;text-decoration:none;color:color-mix(in srgb,var(--texte) 72%,var(--champ))}
 nav.rubriques a:hover{color:var(--texte)}
 nav.rubriques a[aria-current="page"]{color:var(--texte);border-bottom-color:var(--texte)}
+/* Changement de page : la nouvelle page, en-tete compris, se deroule depuis
+   le coin haut droit avec un bord arrondi, comme une page qu'on tourne ;
+   l'ancienne s'assombrit sans bouger (la reduire laissait une barre en haut ;
+   le centre du cercle est au-dessus de l'ecran pour que le bord couvre le haut). View Transitions entre documents,
+   sans effet sur les navigateurs qui ne les connaissent pas. */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.65s}
+::view-transition-old(root){animation:.65s ease-in both vt-sort}
+::view-transition-new(root){animation:.65s cubic-bezier(.4,0,.2,1) both vt-entre}
+@keyframes vt-sort{to{filter:brightness(.88)}}
+@keyframes vt-entre{from{clip-path:circle(0% at 105% -15%)}to{clip-path:circle(165% at 105% -15%)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 nav.fil{margin:0;padding:12px 0 0;font-size:14px;color:color-mix(in srgb,var(--texte) 75%,var(--champ));background:var(--champ);box-shadow:0 0 0 100vmax var(--champ);clip-path:inset(0 -100vmax -2px)}
 nav.fil a{color:inherit}
 .hero{margin:0 0 28px;padding:10px 0 30px;background:var(--champ);box-shadow:0 0 0 100vmax var(--champ);clip-path:inset(0 -100vmax)}
@@ -835,8 +848,8 @@ const TEINTES = {
  * genre en cours : depuis les garçons qui montent, « Top 100 » mène aux
  * garçons les plus donnés.
  *
- * Cinq rubriques, pas une de plus : à 360 px elles tiennent sur la ligne, une
- * sixième la ferait défiler et cacherait la dernière. Le rétro et les
+ * Six rubriques depuis la carte (déc. 2026) : resserrées sous 430 px pour
+ * tenir sur la ligne d'un téléphone ; en deçà de 360 px la rangée défile. Le rétro et les
  * décennies passent par le pied de page (sur toutes les pages), le portail
  * et les fiches.
  */
@@ -846,7 +859,8 @@ const RUBRIQUES = g => [
   ['populaires', 'Top 100', `/prenoms/populaires/${g}/`],
   ['rares', 'Rares', `/prenoms/rares/${g}/`],
   ['origines', 'Origines', '/prenoms/origines/'],
-  ['monde', 'Monde', '/prenoms/monde/']
+  ['monde', 'Monde', '/prenoms/monde/'],
+  ['carte', 'Carte', '/prenoms/carte/']
 ]
 const actuel = oui => oui ? ' aria-current="page"' : ''
 const PLAN = `<nav class="plan" aria-label="Plan du site">

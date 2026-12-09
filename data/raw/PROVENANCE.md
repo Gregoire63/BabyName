@@ -211,3 +211,23 @@ ancienne = 5 ans plus tôt ; prénoms gardés à partir de 5 naissances.
 Non disponibles : Alberta (anti-robot Cloudflare), Espagne / Danemark /
 Australie (top 100 seulement), Pays-Bas / Italie (pas d'export), Allemagne
 (pas de source nationale).
+
+
+---
+
+# Carte par région et département (insee_geo/)
+
+**Fichier des prénoms INSEE, niveaux régional et départemental** (naissances
+1900-2025), même page source que le national : https://www.insee.fr/fr/statistiques/8595130
+Colonnes `sexe;prenom;periode;reg|dpt;valeur;rang` (sexe 1 = garçon, 2 = fille).
+Récupérés par le navigateur (insee.fr bloqué par le proxy), puis gzippés :
+seuls les `.csv.gz` sont versionnés (le CSV départemental fait 97 Mo,
+au-delà de ce que GitHub accepte confortablement).
+
+**Contours** : Etalab, contours administratifs 2025, simplifiés à 1000 m
+(regions-1000m.geojson, departements-1000m.geojson), d'après IGN Admin
+Express, Licence Ouverte 2.0.
+
+`pipeline/carte.py` en tire `app/public/data/carte/fr.json` (top 3 par zone,
+année et sexe) et les deux GeoJSON allégés. Pas de commune : l'INSEE ne les
+publie pas (secret statistique).
