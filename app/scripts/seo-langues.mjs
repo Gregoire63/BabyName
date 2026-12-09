@@ -37,7 +37,7 @@ import { createHash } from 'node:crypto'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dessinerCourbe } from './courbe.mjs'
-import { ACCUEILS, alternatesAccueil, liensAlternate, chargerSensEn, aFicheEn, cheminFicheEn, EN_NOMS, EN_INDEXEE } from './langues.mjs'
+import { ACCUEILS, alternatesAccueil, liensAlternate, chargerSensEn, aFicheEn, cheminFicheEn, EN_NOMS, EN_INDEXEE, EN_SECTION } from './langues.mjs'
 import { tendancePublique, FENETRE, SEUIL_RECENT } from './tendance.mjs'
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -350,7 +350,7 @@ const tete = slug => pages.get(slug)?.[0]
 const SENS_EN = chargerSensEn(RACINE)
 const enAnglais = x => aFicheEn(tete(x.slug), SENS_EN)
 const EN = tetes.filter(x => aFicheEn(x, SENS_EN))
-const inconnus = Object.keys(SENS_EN).filter(s => !aFicheEn(tete(s), SENS_EN))
+const inconnus = EN_SECTION ? Object.keys(SENS_EN).filter(s => !aFicheEn(tete(s), SENS_EN)) : []
 if (inconnus.length) console.warn(`[seo-langues] ${inconnus.length} sens anglais sans fiche française (ignorés) : ${inconnus.slice(0, 8).join(', ')}${inconnus.length > 8 ? '…' : ''}`)
 const sexeOk = (x, s) => x.sexe === s || x.sexe === 'fm'
 const unParSon = xs => { const vus = new Set(); return xs.filter(x => !vus.has(x.gp) && vus.add(x.gp)) }
@@ -544,7 +544,7 @@ ${xs.map((x, i) => {
 </tbody></table></div>`
 }
 
-const PLAN_EN = `<nav class="plan" aria-label="Site map">
+const PLAN_EN = !EN_SECTION ? '' : `<nav class="plan" aria-label="Site map">
 ${[['f', 'Girls'], ['m', 'Boys']].map(([s, t]) => `<div><p class="t">${t}</p><ul>
 <li><a href="${listeDe('trending', s).chemin}">Trending</a></li><li><a href="${listeDe('popular', s).chemin}">Most popular</a></li>${listeDe(motSexe[s]) ? `<li><a href="${listeDe(motSexe[s]).chemin}">A–Z</a></li>` : ''}</ul></div>`).join('\n')}
 <div><p class="t">Explore</p><ul><li><a href="${EN_NOMS}">French names</a></li><li><a href="${EN_NOMS}classic/">Classic</a></li><li><a href="${EN_NOMS}short/">Short</a></li>${listeDe('unisex') ? `<li><a href="${EN_NOMS}unisex/">Unisex</a></li>` : ''}<li><a href="${EN_NOMS}#origins">By origin</a></li></ul></div>
@@ -718,7 +718,7 @@ for (const a of ACCUEILS) if (a.code !== 'fr') rmSync(resolve(SORTIE, '.' + a.ch
 
 for (const p of EN) ecrire(cheminFicheEn(p.slug), ficheEn(p))
 
-for (const L of listesEn) {
+for (const L of EN_SECTION ? listesEn : []) {
   const bascule = L.sexe ? `<nav class="bascule" aria-label="Girls or boys">${[['f', 'Girls'], ['m', 'Boys']].map(([s, t]) =>
     `<a href="${listeDe(L.type, s).chemin}"${actuel(s === L.sexe)}>${t}</a>`).join('')}</nav>` : ''
   const autresOrigines = L.origine ? `<section class="bloc r"><h2>Other origins</h2><ul class="puces">${listesEn.filter(x => x.origine && x !== L)
@@ -738,7 +738,7 @@ ${ctaEn(null, 'en-names')}`
 }
 
 // Le portail de la section anglaise.
-{
+if (EN_SECTION) {
   // Dans l'aperçu, pas de « (in French) » : la ligne est trop étroite ; le lien porte hreflang.
   const lienNomCourt = x => enAnglais(x) ? `<a href="${cheminFicheEn(x.slug)}">${esc(x.l)}</a>` : `<a href="/prenom/${x.slug}/" hreflang="fr" title="In French">${esc(x.l)}</a>`
   const carte = (type, titre, desc, stat) => {
@@ -817,7 +817,7 @@ ${section(2, paras(aveugle.paras))}
 
 ${section(0, `<div class="carte offre">${paras(ou.paras)}</div>`)}
 
-${section(3, paras(chiffres.paras) + (code === 'en' ? `<p><a class="suite" href="${EN_NOMS}">Browse French names in English</a></p>` : ''))}
+${section(3, paras(chiffres.paras) + (code === 'en' && EN_SECTION ? `<p><a class="suite" href="${EN_NOMS}">Browse French names in English</a></p>` : ''))}
 
 ${section(4, paras(pris.paras))}
 
@@ -830,7 +830,7 @@ ${section(6, paras([donneesTexte]) + paras(fin))}
 ${faq.map(([q, r], i) => `<details${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3></summary><p>${esc(r)}</p></details>`).join('\n')}
 </div></section>
 
-${code === 'en' ? `<section class="bloc r"><h2>${esc(ui.noms)}</h2><p>${esc(ui.nomsTexte)}</p><p><a class="suite" href="${EN_NOMS}">French baby names</a></p></section>` : ''}
+${code === 'en' && EN_SECTION ? `<section class="bloc r"><h2>${esc(ui.noms)}</h2><p>${esc(ui.nomsTexte)}</p><p><a class="suite" href="${EN_NOMS}">French baby names</a></p></section>` : ''}
 
 <section class="cta r">
 <h2>${esc(ui.ctaTitre)}</h2>
@@ -903,7 +903,10 @@ ${languesPied(code)}`
   const llms = resolve(SORTIE, 'llms.txt')
   if (existsSync(llms)) {
     let t = readFileSync(llms, 'utf8')
-    if (!t.includes(EN_NOMS)) {
+    if (!EN_SECTION && !t.includes(`${SITE}/en/)`)) {
+      t = t.trimEnd() + `\n\n## In English\n\n- [${MARQUE}, in English](${SITE}/en/): choose your baby’s name together, each partner judging alone; also in ${ACCUEILS.filter(a => !['fr', 'en'].includes(a.code)).map(a => `[${a.nom}](${SITE}${a.chemin})`).join(', ')}. The name catalogue is that of births in France (INSEE, ${AN0}–${AN1}).\n`
+      writeFileSync(llms, t)
+    } else if (EN_SECTION && !t.includes(EN_NOMS)) {
       const top = [...EN].sort((a, b) => b.n - a.n).slice(0, 3)
       t = t.trimEnd() + `\n\n## In English\n\n- [${MARQUE}, in English](${SITE}/en/): choose your baby’s name together, each partner judging alone; also in ${ACCUEILS.filter(a => !['fr', 'en'].includes(a.code)).map(a => `[${a.nom}](${SITE}${a.chemin})`).join(', ')}. The name catalogue is that of births in France (INSEE, ${AN0}–${AN1}).\n- [French baby names](${SITE}${EN_NOMS}): ${nf(EN.length)} French first names with their meaning in English, origin, births in France and popularity in English-speaking countries; [trending](${SITE}${EN_NOMS}trending/girls/), [top 100](${SITE}${EN_NOMS}popular/girls/), [classic](${SITE}${EN_NOMS}classic/), [short](${SITE}${EN_NOMS}short/)${top.length ? `\n- Examples: ${top.map(p => `[${p.l}](${SITE}${cheminFicheEn(p.slug)})`).join(', ')}` : ''}\n`
       writeFileSync(llms, t)
@@ -918,5 +921,5 @@ ${languesPied(code)}`
     for (const [u, html] of ecrites) e.urls[u] = createHash('sha1').update(html).digest('hex').slice(0, 16)
     writeFileSync(fe, JSON.stringify(e, null, 1))
   }
-  console.log(`[seo-langues] ${ACCUEILS.length - 1} accueils (${ACCUEILS.filter(a => a.code !== 'fr').map(a => a.code).join(', ')}), ${EN.length} fiches anglaises, ${listesEn.length + 1} listes anglaises${EN_INDEXEE ? '' : ' (noindex, hors sitemap)'} ; sitemap +${nouvelles.length} URL ; liens internes vérifiés`)
+  console.log(`[seo-langues] ${ACCUEILS.length - 1} accueils (${ACCUEILS.filter(a => a.code !== 'fr').map(a => a.code).join(', ')}), ${EN_SECTION ? `${EN.length} fiches anglaises, ${listesEn.length + 1} listes anglaises${EN_INDEXEE ? '' : ' (noindex, hors sitemap)'}` : 'section anglaise supprimée (410)'} ; sitemap +${nouvelles.length} URL ; liens internes vérifiés`)
 }

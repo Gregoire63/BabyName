@@ -74,8 +74,15 @@ const AUTRES = import.meta.glob<{ default: Record<string, Texte> }>('../textes/_
 const CLE_LOCALE = 'pr_langue'
 
 /** La langue du système (navigateur ou téléphone), ramenée à fr ou en. */
+/** Les robots d'indexation et d'aperçu : leur navigateur se dit anglais. */
+const ROBOT = /googlebot|google-inspectiontool|adsbot|mediapartners-google|bingbot|bingpreview|duckduckbot|applebot|yandex|baiduspider|petalbot|qwantbot|ecosia|slurp|facebookexternalhit|linkedinbot|twitterbot|crawler|spider/i
+
 export function langueSysteme(): Langue {
   if (typeof navigator === 'undefined') return 'fr'
+  // babynamed.fr est un site français : Google indexait l'accueil et les pages
+  // légales en anglais (la langue du navigateur de Googlebot). Les robots
+  // voient la langue du site ; les accueils /en/, /de/… existent pour les autres.
+  if (ROBOT.test(navigator.userAgent ?? '')) return 'fr'
   const liste = navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const l of liste) {
     let c = String(l ?? '').slice(0, 2).toLowerCase()

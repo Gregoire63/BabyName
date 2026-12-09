@@ -49,7 +49,7 @@ export function chargerSensEn(racine) {
 }
 /** La section anglaise ne parle que des prénoms donnés en France : pas de
  *  fiche anglaise pour un prénom « d'ailleurs » (hf), absent des naissances. */
-export const aFicheEn = (tete, sensEn) => Boolean(tete && tete.slug && !tete.hf && sensEn[tete.slug])
+export const aFicheEn = (tete, sensEn) => EN_SECTION && Boolean(tete && tete.slug && !tete.hf && sensEn[tete.slug])
 export const EN_NOMS = '/en/french-names/'
 export const cheminFicheEn = slug => `${EN_NOMS}${slug}/`
 
@@ -71,3 +71,16 @@ export const cheminFicheEn = slug => `${EN_NOMS}${slug}/`
  * Pour rouvrir : true, quand Google sera revenu.
  */
 export const EN_INDEXEE = false
+
+/**
+ * La section anglaise existe-t-elle encore ? NON depuis le 09/12/2026.
+ *
+ * Sept semaines de noindex n'ont rien changé : le domaine reste filtré par
+ * Google (une fiche indexée ne sort même pas sur sa propre phrase exacte),
+ * et la traduction automatique en masse est un exemple que Google cite dans
+ * ses règles anti-spam. Les 2 417 pages (fiches, listes, portail) ne sont
+ * plus écrites ; le Worker répond 410 sous /en/french-names/
+ * (server/middleware/disparues.ts). L'accueil anglais /en/ reste.
+ * Les sens anglais (donnees/sens-en.json) restent pour l'app.
+ */
+export const EN_SECTION = false

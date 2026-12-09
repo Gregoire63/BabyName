@@ -3,6 +3,11 @@ import { t, langue } from '~/composables/useLangue'
 
 onMounted(() => { rafraichirMoi() })
 
+// L'adresse canonique de chaque écran : son chemin, sans paramètres. Les liens
+// des fiches vers l'app (/?ref=seo&prenom=…) désignent tous l'accueil.
+const route = useRoute()
+const site = (useRuntimeConfig().public.siteUrl || 'https://babynamed.fr').replace(/\/$/, '')
+
 // Les textes légaux, dans une feuille qui monte du bas : une pour toute l'app,
 // posée après la page pour passer par-dessus tout (voir useFeuilleLegale).
 const { ouverte: texteLegal, oublier: fermerTexteLegal } = useFeuilleLegale()
@@ -16,6 +21,7 @@ useHead({
   // La langue du document : celle affichée (useLangue), pas le « fr » de
   // nuxt.config — sinon unhead le remet à chaque navigation.
   htmlAttrs: { lang: langue },
+  link: computed(() => [{ rel: 'canonical', href: site + route.path }]),
   // Le titre par defaut commence deja par le nom : on ne le redouble pas.
   titleTemplate: (t?: string) => (t && !t.startsWith('babyNamed') ? `${t} · babyNamed` : (t || 'babyNamed'))
 })

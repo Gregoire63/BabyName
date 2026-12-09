@@ -30,7 +30,7 @@ export const RETIREES_ACTIF = true
 const RETRAIT_PLAN_B = '2026-11-16'
 const RETRAIT_LLM = '2026-12-06'
 const DEJA = new Set(JSON.parse(readFileSync(resolve(import.meta.dirname, 'donnees/retirees-2026-11-16.json'), 'utf8')).urls)
-const dateRetrait = u => DEJA.has(u) ? RETRAIT_PLAN_B : RETRAIT_LLM
+const dateRetrait = u => u.startsWith('/en/french-names/') ? '2026-12-09' : DEJA.has(u) ? RETRAIT_PLAN_B : RETRAIT_LLM
 const SITE = 'https://babynamed.fr'
 
 const RACINE = resolve(import.meta.dirname, '..')
@@ -58,6 +58,10 @@ function parcourir(dossier) {
   }
 }
 parcourir(SORTIE)
+// Les pages de la section anglaise, supprimées le 09/12 (410, scripts/langues.mjs) :
+// listées à la date du retrait, pour que Google vienne constater leur disparition.
+const RETRAIT_EN = '2026-12-09'
+for (const u of DEJA) if (u.startsWith('/en/french-names/') && !urls.includes(u)) urls.push(u)
 urls.sort()
 
 // Les mêmes règles que robots.txt : une page bloquée ne serait de toute façon pas lue.
@@ -76,4 +80,4 @@ writeFileSync(FICHIER, `<?xml version="1.0" encoding="UTF-8"?>
 ${listees.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${dateRetrait(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `)
-console.log(`[sitemap-retirees] ${listees.length} pages en noindex listées (temporaire, à envoyer dans la Search Console)`)
+console.log(`[sitemap-retirees] ${listees.length} pages en noindex ou supprimées listées (temporaire, à envoyer dans la Search Console)`)
