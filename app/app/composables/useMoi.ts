@@ -19,10 +19,20 @@ export function useMoi() {
   return useState<Moi | null>('moi', () => null)
 }
 
+/**
+ * Un drapeau sans secret, sur l'appareil : les pages publiques (statiques)
+ * ne voient pas le cookie de session (httpOnly). S'il est là, leur bouton
+ * d'en-tête devient « Ouvrir l'app » (scripts/recherche-client.js).
+ */
+export function marquerConnexion(oui: boolean) {
+  try { oui ? localStorage.setItem('bn_connecte', '1') : localStorage.removeItem('bn_connecte') } catch { /* stockage bloqué */ }
+}
+
 export async function rafraichirMoi() {
   const moi = useMoi()
   const r = await $fetch<{ connecte: boolean; utilisateur?: Moi }>('/api/auth/moi').catch(() => null)
   moi.value = r?.connecte ? r.utilisateur! : null
+  marquerConnexion(!!moi.value)
   if (moi.value) accorderLangue(moi.value)
   return moi.value
 }

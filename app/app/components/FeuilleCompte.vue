@@ -56,7 +56,7 @@ async function sortir() {
   await oublierPush()
   await $fetch('/api/auth/sortir', { method: 'POST' }).catch(() => null)
   viderStockageLocal()
-  moi.value = null
+  moi.value = null; marquerConnexion(false)
   // Qui vient de se déconnecter veut revenir : l'onglet Connexion, pas Inscription.
   await navigateTo('/connexion?mode=connexion')
 }
@@ -155,7 +155,7 @@ async function supprimerCompte() {
     await $fetch('/api/moi/supprimer', { method: 'POST', body: { confirmation: 'SUPPRIMER' } })
     if (pk?.userID) signalerPasskeysRestantes({ rpID: pk.rpID, userID: pk.userID, restantes: [] })
     viderStockageLocal()
-    moi.value = null
+    moi.value = null; marquerConnexion(false)
     await navigateTo('/connexion?compte=supprime')
   } catch {
     erreurSuppression.value = t('FeuilleCompte.suppressionRatee')

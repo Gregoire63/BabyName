@@ -11,6 +11,18 @@
       : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : 'autre'
     document.documentElement.setAttribute('data-os', os)
   } catch (e) { /* les deux boutons restent */ }
+  /* Connecté dans l'app (drapeau posé par app/composables/useMoi.ts) : le
+     bouton de l'en-tête ouvre l'app sur toutes les pages, pas seulement sur
+     « Choisir à deux ». */
+  try {
+    if (localStorage.getItem('bn_connecte') === '1') {
+      var bouton = document.querySelector('.actions a.b.p')
+      if (bouton) {
+        bouton.textContent = (document.documentElement.lang || 'fr').slice(0, 2) === 'fr' ? 'Ouvrir l’app' : 'Open the app'
+        bouton.setAttribute('href', '/')
+      }
+    }
+  } catch (e) { /* stockage bloqué : le bouton reste */ }
   var INDEX = '__INDEX__', INSEE = __INSEE__
   var SEXE = { f: 'fille', m: 'garçon', fm: 'mixte' }
   var nf = function (x) { return Math.round(x).toLocaleString('fr-FR') }

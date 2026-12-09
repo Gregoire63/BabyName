@@ -574,6 +574,13 @@ const ouvrir = (n: string) => { fiche.value = parNom.value.get(n) ?? null }
                       style="border:0;cursor:pointer" @click="ouvrir(p.l)">{{ p.l }}</button>
             </div>
           </div>
+          <a v-if="!coquille.dansApp" href="/prenoms/" class="carte large plus-donnees">
+            <div style="flex:1;min-width:0">
+              <strong>{{ $t('SectionAccueil.plusDonnees') }}</strong>
+              <p class="mini doux" style="margin:2px 0 0">{{ $t('SectionAccueil.plusDonneesAide') }}</p>
+            </div>
+            <span class="fleche" aria-hidden="true">→</span>
+          </a>
         </template>
 
         <!-- listes passées -->
@@ -593,7 +600,7 @@ const ouvrir = (n: string) => { fiche.value = parNom.value.get(n) ?? null }
         </template>
 
         <p class="mini doux credit">
-          {{ stats?.total.toLocaleString(locale) ?? '…' }} {{ $t('SectionAccueil.credit') }}<template v-if="!coquille.dansApp"> · <a href="/prenoms/" class="lien">{{ $t('SectionAccueil.toutesFiches') }}</a></template><br>
+          {{ stats?.total.toLocaleString(locale) ?? '…' }} {{ $t('SectionAccueil.credit') }}<template v-if="!coquille.dansApp"> · <a href="/prenoms/" class="lien">{{ $t('SectionAccueil.toutesFiches') }}</a> · <a href="/prenoms/carte/" class="lien">{{ $t('SectionAccueil.carte') }}</a></template><br>
           <button type="button" class="version" @click="vider">
             {{ $t('SectionAccueil.version', { v: version }) }}{{ purge ? $t('SectionAccueil.rechargement') : $t('SectionAccueil.toucherRecharger') }}
           </button>
@@ -719,6 +726,9 @@ const ouvrir = (n: string) => { fiche.value = parNom.value.get(n) ?? null }
 .large.colonne { display: flex; flex-direction: column; gap: 7px; padding: 15px 16px; }
 .passee { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
 .credit { text-align: center; margin: 14px 0 0; }
+.plus-donnees { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.plus-donnees .fleche { font-size: 1.4rem; font-weight: 800; transition: transform .2s; }
+.plus-donnees:hover .fleche { transform: translateX(4px); }
 .panne { border-color: var(--non); }
 .fantome { display: flex; flex-direction: column; gap: 9px; justify-content: center; }
 .grande.fantome { background: var(--carte); }
