@@ -21,7 +21,9 @@ useHead({
   // La langue du document : celle affichée (useLangue), pas le « fr » de
   // nuxt.config — sinon unhead le remet à chaque navigation.
   htmlAttrs: { lang: langue },
-  link: computed(() => [{ rel: 'canonical', href: site + route.path }]),
+  // Un visiteur non connecté arrive sur /connexion (bloquée par robots.txt) :
+  // c'est l'accueil que Google indexe, la canonique doit le dire.
+  link: computed(() => [{ rel: 'canonical', href: site + (route.path === '/connexion' ? '/' : route.path) }]),
   // Le titre par defaut commence deja par le nom : on ne le redouble pas.
   titleTemplate: (t?: string) => (t && !t.startsWith('babyNamed') ? `${t} · babyNamed` : (t || 'babyNamed'))
 })
