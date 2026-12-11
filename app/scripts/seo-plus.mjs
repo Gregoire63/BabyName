@@ -625,7 +625,7 @@ ${dpts.map(ligne).join('\n')}
 ${decennies.map(a => `<tr><td>${a}</td><td>${lien(premier('FR', a, 'f'))}</td><td>${lien(premier('FR', a, 'g'))}</td></tr>`).join('\n')}
 </tbody></table></section>
 <section class="bloc r"><h2>D’où viennent ces chiffres</h2>
-<p>Fichier des prénoms de l’INSEE : naissances par prénom, sexe, année, région et département de naissance, de ${A0} à ${A1}. L’INSEE arrondit les effectifs et regroupe les prénoms trop rares, si bien qu’un petit département peut n’avoir aucun chiffre certaines années. Mayotte n’est comptée qu’à partir de 2012.</p>
+<p>Fichier des prénoms de l’INSEE : naissances par prénom, sexe, année, région et département de naissance, de ${A0} à ${A1}. L’INSEE arrondit les effectifs et regroupe les prénoms trop rares, si bien qu’un petit département peut n’avoir aucun chiffre certaines années, et que deux prénoms y sont souvent à égalité : c’est alors le plus donné en France cette année-là qui est affiché en tête. Mayotte n’est comptée qu’à partir de 2012.</p>
 <p>Pourquoi pas par commune ? L’INSEE ne publie pas les prénoms à cette échelle : dans un village, savoir qu’un seul bébé s’appelle Anouk reviendrait à désigner une famille (secret statistique).</p>
 <p>Contours : Etalab, d’après IGN Admin Express (Licence Ouverte 2.0). Carte dessinée dans votre navigateur, sans fond de carte externe ni pistage.</p></section>
 ${cta('carte')}`

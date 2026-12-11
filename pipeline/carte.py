@@ -64,7 +64,13 @@ def main() -> None:
         lire("prenoms-2025-dpt.csv.gz", "dpt").assign(zone=lambda x: "d" + x["zone"]),
     ])
     tout = tout[~tout["zone"].isin(["dXX", "rXX"])]
-    tout = tout.sort_values(["zone", "periode", "sexe", "valeur", "prenom"], ascending=[True, True, True, False, True])
+    # A egalite (l'INSEE arrondit a 5), le prenom le plus donne en France cette annee-la passe
+    # devant, pas le premier dans l'ordre alphabetique : en 2025, Ambre gagnait 11 departements
+    # sur des egalites, rien que par son A.
+    nat = tout[tout["zone"] == "FR"][["sexe", "prenom", "periode", "valeur"]].rename(columns={"valeur": "nat"})
+    tout = tout.merge(nat, on=["sexe", "prenom", "periode"], how="left").fillna({"nat": 0})
+    tout = tout.sort_values(["zone", "periode", "sexe", "valeur", "nat", "prenom"],
+                            ascending=[True, True, True, False, False, True])
     top = tout.groupby(["zone", "periode", "sexe"], sort=False).head(TOP)
 
     noms: list[str] = []
