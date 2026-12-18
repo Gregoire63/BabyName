@@ -50,10 +50,12 @@ const c = CONSERVATION
     <dt>Why</dt>
     <dd>To recognise you, and to let you find your account on another device. The email address
       is used only to validate your sign-up, to send you the sign-in links and codes you
-      request and to warn you of a security change on the account: no newsletter, no
-      advertising.</dd>
+      request, to warn you of a security change on the account and, once only, to ask for your
+      feedback on the app (a personal message from the publisher, with no follow-up; replying is
+      up to you): no newsletter, no advertising.</dd>
     <dt>Legal basis</dt>
-    <dd>The performance of the contract formed by the <NuxtLink to="/conditions">terms of use</NuxtLink> (art. 6.1.b GDPR).</dd>
+    <dd>The performance of the contract formed by the <NuxtLink to="/conditions">terms of use</NuxtLink> (art. 6.1.b GDPR);
+      for the feedback request, our legitimate interest in improving the service (art. 6.1.f).</dd>
   </dl>
 
   <h3>Your lists</h3>
@@ -246,7 +248,7 @@ const c = CONSERVATION
     <li><strong>Access and portability</strong>: <em>My account → Download my data</em> gives you everything, in a readable and reusable file (JSON).</li>
     <li><strong>Rectification</strong>: your display name can be changed in <em>My account</em>; the rest (votes, comments, lists) can be edited in the app.</li>
     <li><strong>Erasure</strong>: <em>My account → Delete my account</em>, immediate and permanent. The lists you share remain with their other members; those where you were the only member are erased.</li>
-    <li><strong>Restriction and objection</strong>: for processing based on our legitimate interest (the technical logs), you may object on grounds relating to your situation.</li>
+    <li><strong>Restriction and objection</strong>: for processing based on our legitimate interest (the technical logs, the feedback request), you may object on grounds relating to your situation.</li>
     <li><strong>Instructions after your death</strong>: you may tell us what you wish to be done with your data (art. 85 of the French Data Protection Act, <span lang="fr">loi Informatique et Libertés</span>).</li>
   </ul>
   <p>

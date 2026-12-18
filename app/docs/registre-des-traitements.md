@@ -11,7 +11,7 @@ Tenu par : Grégoire Raturat, entrepreneur individuel, éditeur de babyNamed
 (non obligatoire : ni organisme public, ni suivi à grande échelle, ni données
 sensibles à grande échelle).
 
-Dernière mise à jour : 16 octobre 2026.
+Dernière mise à jour : 18 décembre 2026.
 
 Les durées ci-dessous sont celles de `shared/utils/editeur.ts` (`CONSERVATION`),
 appliquées chaque nuit par `server/utils/conservation.ts`. Si l'une change,
@@ -24,11 +24,11 @@ lit la même constante.
 
 | | |
 |---|---|
-| **Finalité** | Identifier chaque utilisateur et lui permettre de retrouver son compte sur un autre appareil. |
-| **Base légale** | Exécution du contrat (conditions d'utilisation) — art. 6.1.b. |
+| **Finalité** | Identifier chaque utilisateur et lui permettre de retrouver son compte sur un autre appareil. Une seule fois par compte, lui demander son avis sur l'app par un e-mail personnel de l'éditeur (sans relance ; depuis contact@babynamed.fr, en texte brut, sans lien de suivi). |
+| **Base légale** | Exécution du contrat (conditions d'utilisation) — art. 6.1.b. Demande d'avis : intérêt légitime à améliorer le service — art. 6.1.f (attendu d'un utilisateur actif, un seul message, opposition par simple réponse). Les réponses sont traitées comme l'assistance (section 6). |
 | **Personnes** | Utilisateurs de l'app. |
 | **Données** | Nom affiché (libre, souvent un prénom) ; adresse e-mail, enregistrée seulement une fois prouvée (lien ou code reçu) ; passkeys : clé publique, nom, dates de création et d'utilisation (rien de biométrique) ; liens et codes de connexion, en empreintes ; dates de création et de dernière activité. Pas de mot de passe, pas de téléphone. |
-| **Destinataires** | Éditeur (maintenance). Sous-traitants : Cloudflare (hébergement de l'app et base de données D1) ; OVH (envoi des e-mails d'inscription, de connexion et d'alerte ; sauvegardes chiffrées) ; GitHub (sauvegarde nocturne, le temps de chiffrer). Les autres membres des listes voient le nom affiché. |
+| **Destinataires** | Éditeur (maintenance). Sous-traitants : Cloudflare (hébergement de l'app et base de données D1) ; OVH (envoi des e-mails d'inscription, de connexion, d'alerte et de la demande d'avis ; sauvegardes chiffrées) ; GitHub (sauvegarde nocturne, le temps de chiffrer). Les autres membres des listes voient le nom affiché. |
 | **Transferts hors UE** | Cloudflare, Inc. (États-Unis) : Data Privacy Framework + clauses contractuelles types. La base D1 est créée avec la juridiction « eu » : ses données restent dans l'Union européenne ; le serveur (Worker) s'exécute au plus près du visiteur. GitHub, Inc. (États-Unis) : Data Privacy Framework + clauses contractuelles types. |
 | **Conservation** | Jusqu'à la suppression par l'utilisateur (immédiate) ; sinon effacement automatique après 24 mois sans activité. Liens et codes de connexion : 15 minutes, un seul usage, puis effacés par la purge nocturne. Sauvegardes : retour arrière D1 (*Time Travel*) de 7 jours ; copies chiffrées chez OVH, les 30 dernières nuits puis une par mois pendant 12 mois. |
 | **Sécurité** | HTTPS ; liens en empreintes (SHA-256), codes signés (HMAC), essais limités ; passkeys : clé publique seulement ; cookie de session signé (HMAC), `HttpOnly`, `Secure`, `SameSite=Lax`, 120 jours, révocable (« Déconnecter mes autres appareils ») ; secrets côté serveur uniquement. |

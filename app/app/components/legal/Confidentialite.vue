@@ -46,10 +46,12 @@ const c = CONSERVATION
     <dt>Pourquoi</dt>
     <dd>Vous reconnaître, et vous permettre de retrouver votre compte sur un autre appareil. L’adresse e-mail
       ne sert qu’à valider votre inscription, à vous envoyer les liens et codes de connexion que vous
-      demandez et à vous prévenir d’un changement de sécurité sur le compte : aucune lettre
-      d’information, aucune publicité.</dd>
+      demandez, à vous prévenir d’un changement de sécurité sur le compte et, une seule fois, à vous
+      demander votre avis sur l’app (un message personnel de l’éditeur, sans relance ; y répondre est
+      libre) : aucune lettre d’information, aucune publicité.</dd>
     <dt>Base légale</dt>
-    <dd>L’exécution du contrat que sont les <NuxtLink to="/conditions">conditions d’utilisation</NuxtLink> (art. 6.1.b du RGPD).</dd>
+    <dd>L’exécution du contrat que sont les <NuxtLink to="/conditions">conditions d’utilisation</NuxtLink> (art. 6.1.b du RGPD) ;
+      pour la demande d’avis, notre intérêt légitime à améliorer le service (art. 6.1.f).</dd>
   </dl>
 
   <h3>Vos listes</h3>
@@ -242,7 +244,7 @@ const c = CONSERVATION
     <li><strong>Accès et portabilité</strong> : <em>Mon compte → Télécharger mes données</em> vous donne tout, dans un fichier lisible et réutilisable (JSON).</li>
     <li><strong>Rectification</strong> : votre nom affiché se change dans <em>Mon compte</em> ; le reste (votes, commentaires, listes) se modifie dans l’app.</li>
     <li><strong>Effacement</strong> : <em>Mon compte → Supprimer mon compte</em>, immédiat et définitif. Les listes que vous partagez restent à leurs autres membres ; celles où vous étiez seul(e) sont effacées.</li>
-    <li><strong>Limitation et opposition</strong> : pour les traitements fondés sur notre intérêt légitime (les journaux techniques), vous pouvez vous y opposer pour des raisons tenant à votre situation.</li>
+    <li><strong>Limitation et opposition</strong> : pour les traitements fondés sur notre intérêt légitime (les journaux techniques, la demande d’avis), vous pouvez vous y opposer pour des raisons tenant à votre situation.</li>
     <li><strong>Directives après votre décès</strong> : vous pouvez nous indiquer ce que vous souhaitez voir faire de vos données (art. 85 de la loi Informatique et Libertés).</li>
   </ul>
   <p>
