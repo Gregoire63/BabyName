@@ -51,7 +51,13 @@ export const EDITEUR = {
    * traitement » : a remplir AVANT d'ouvrir la vente (cles Stripe), puisque le
    * site doit donner ses coordonnees des la premiere vente.
    */
-  mediateur: { nom: '', adresse: '', site: '' },
+  // CM2C : adhésion de l'entreprise (SIRET ci-dessus) du 16/12/2026 pour 3 ans,
+  // prise pour Vue du ciel ; même entreprise, donc même médiateur (18/12/2026).
+  mediateur: {
+    nom: 'CM2C (Centre de la médiation de la consommation de conciliateurs de justice)',
+    adresse: '49 rue de Ponthieu, 75008 Paris',
+    site: 'https://www.cm2c.net'
+  },
 
   /**
    * Ou dort la base. La base D1 est creee avec `--jurisdiction eu` (voir
@@ -71,7 +77,7 @@ export const EDITEUR = {
  * c'est sa date (achats_apple.achete_le) qui dit quelle version valait.
  */
 export const VERSIONS_TEXTES = {
-  conditions: '2026-10-07',
+  conditions: '2026-12-18',
   confidentialite: '2026-12-18',
   accessibilite: '2026-09-25'
 } as const
