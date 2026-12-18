@@ -43,6 +43,8 @@ export const CLE_PUSH_POUR = 'bn-push-pour'
 export const CLE_PUSH_COUPE = 'bn-push-coupe'
 /** Effacé à la déconnexion : « déjà donné au serveur aujourd'hui ». */
 const CLE_ENVOYE = 'bn-push-envoye'
+/** Effacé à la déconnexion : le jour où ce téléphone a été compté (push_dispo / push_indispo). */
+const CLE_COMPTE = 'bn-push-compte'
 const lire = (cle: string) => { try { return localStorage.getItem(cle) } catch { return null } }
 const poser = (cle: string, v: string | null) => {
   try { v === null ? localStorage.removeItem(cle) : localStorage.setItem(cle, v) } catch { /* mode privé */ }
@@ -83,7 +85,20 @@ async function appliquer(r: any) {
 export async function synchroniserPush() {
   const { dansApp, demander } = useCoquille()
   if (!dansApp || !useMoi().value) return
-  await appliquer(await demander('push.etat'))
+  const r = await demander('push.etat')
+  // Une fois par jour et par téléphone : le natif sait-il faire ? Un « non »
+  // cache la section (absent), donc le bouton : sans ce compte, ça ne se voit pas.
+  const jour = new Date().toISOString().slice(0, 10)
+  if (lire(CLE_COMPTE) !== jour) { poser(CLE_COMPTE, jour); compter(r?.ok ? 'push_dispo' : 'push_indispo') }
+  await appliquer(r)
+}
+
+/**
+ * +1 à un compteur anonyme du jour, par plateforme (api/compteurs) : rien de
+ * qui l'envoie n'est gardé. Ne bloque jamais l'écran.
+ */
+function compter(evenement: string) {
+  $fetch('/api/compteurs', { method: 'POST', body: { evenement } }).catch(() => null)
 }
 
 export function usePush() {
@@ -98,8 +113,20 @@ export function usePush() {
     poser(CLE_PUSH_POUR, moi.id)
     poser(CLE_PUSH_COUPE, null)
     if (etat.value === 'refuse') { dire({ type: 'reglages' }); return }
+    compter('push_geste')
     // Une minute : la question du téléphone attend qu'on y réponde.
-    await appliquer(await demander('push.demander', {}, 60000))
+    const r: any = await demander('push.demander', {}, 60000)
+    await appliquer(r)
+    // L'issue du geste, comptée (api/compteurs) : le natif ne dit pas pourquoi
+    // il échoue, et l'échec n'avait aucune trace.
+    const jetonDuNatif = !!r?.ok && r.permission === 'accordee' && typeof r.jeton === 'string' && !!r.jeton
+    compter(etat.value === 'actif' ? 'push_ok'
+      : etat.value === 'refuse' ? 'push_refus'
+        : jetonDuNatif ? 'push_echec_serveur' : 'push_echec_natif')
+    // Le bouton n'existe que si le téléphone a répondu à l'ouverture : un échec
+    // APRÈS le geste ne doit pas faire disparaître la section sans un mot. Le
+    // bouton reste, pour réessayer.
+    if (etat.value === 'absent') etat.value = 'a-demander'
   }
 
   /** Couper ici, sans toucher aux réglages du téléphone. */

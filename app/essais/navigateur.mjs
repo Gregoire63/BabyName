@@ -115,7 +115,8 @@ export async function onglet(nav) {
  * `natif` est ce faux téléphone : `recus` (tout ce que la page lui a dit),
  * `permission` des notifications (« indeterminee » tant qu'on n'a rien
  * demandé), `reponse` (ce que la personne répondra à la question du
- * téléphone), `jeton`, `muet` (une vieille app qui ne répond à rien). Il vit
+ * téléphone), `jeton`, `pasDeJeton` (le téléphone échoue après le oui),
+ * `muet` (une vieille app qui ne répond à rien). Il vit
  * côté Node : il survit aux rechargements de page. `dire(message)` envoie à
  * la page ce que le natif lui dirait (un lien reçu, le retour au premier plan).
  *
@@ -134,7 +135,7 @@ export async function ongletApp(nav, plateforme, { version = '1.0.0', jeton, app
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light',
     userAgent: AGENTS_APP[plateforme](version) + (apparence ? ` apparence/${apparence}` : '') })
   const natif = {
-    recus: [], permission: 'indeterminee', reponse: 'accordee', muet: false,
+    recus: [], permission: 'indeterminee', reponse: 'accordee', muet: false, pasDeJeton: false,
     jeton: jeton ?? `ExponentPushToken[essai-${plateforme}-${Math.random().toString(36).slice(2, 12)}]`,
     /**
      * L'achat intégré (iOS). `produits` : ce que le faux App Store sait
@@ -156,7 +157,13 @@ export async function ongletApp(nav, plateforme, { version = '1.0.0', jeton, app
     const push = () => ({ type: m.type, id: m.id, ok: true, permission: natif.permission,
       ...(natif.permission === 'accordee' ? { jeton: natif.jeton } : {}) })
     if (m.type === 'push.etat') return push()
-    if (m.type === 'push.demander') { natif.permission = natif.reponse; return push() }
+    // `pasDeJeton` : la permission est donnée, mais le téléphone ne rend pas
+    // de jeton (une exception côté natif, que mobile/src/notifications.ts
+    // change en { ok: false } sans dire pourquoi).
+    if (m.type === 'push.demander') {
+      natif.permission = natif.reponse
+      return natif.pasDeJeton ? { type: m.type, id: m.id, ok: false } : push()
+    }
     if (m.type === 'partager' || m.type === 'fichier') return { type: m.type, id: m.id, ok: true }
     if (m.type.startsWith('achat.')) {
       const a = natif.achat

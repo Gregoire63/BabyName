@@ -1,13 +1,23 @@
 /**
- * +1 à un compteur du tunnel de vente (migration 0015) : « offre » quand la
- * feuille Débloquer s'ouvre, « debloquer » quand on touche son bouton.
+ * +1 à un compteur du jour (migration 0015). Le tunnel de vente : « offre »
+ * quand la feuille Débloquer s'ouvre, « debloquer » quand on touche son
+ * bouton. Les notifications des apps (usePush) : « push_dispo » ou
+ * « push_indispo », une fois par jour et par téléphone (le natif répond-il ?) ;
+ * puis, à chaque geste « Me prévenir », « push_geste » et son issue :
+ * « push_ok », « push_refus », « push_echec_natif » (pas de jeton du
+ * téléphone), « push_echec_serveur » (jeton refusé par api/appareils). Sans
+ * eux, un iPhone qui échoue ne se voit nulle part : le natif ne dit pas
+ * pourquoi, et la page n'a rien à montrer.
  *
  * Rien n'est gardé de qui l'envoie : la session sert seulement à ne pas
  * laisser n'importe qui gonfler les chiffres (la limite de débit ne garde
  * qu'une empreinte signée du compte, le temps de sa fenêtre). La plateforme
  * se lit dans l'agent de l'app des stores, pas dans le corps : web sinon.
  */
-const EVENEMENTS = new Set(['offre', 'debloquer'])
+const EVENEMENTS = new Set([
+  'offre', 'debloquer',
+  'push_dispo', 'push_indispo', 'push_geste', 'push_ok', 'push_refus', 'push_echec_natif', 'push_echec_serveur',
+])
 
 export default defineEventHandler(async (e) => {
   const uid = await exigerUtilisateur(e)

@@ -237,6 +237,40 @@ await pause(1200)
   await vieux.ctx.close()
 }
 
+// --- 5 bis. un iPhone qui dit oui, puis ne rend pas de jeton : l'échec ne
+// disparaît plus sans trace. Il se compte (api/compteurs, par plateforme,
+// sans qui), et le bouton reste pour réessayer.
+{
+  const tel = await ongletApp(nav, 'ios')
+  suivre(tel.page, 'Paul (iPhone sans jeton)')
+  const comptes = []
+  tel.page.on('request', r => { if (/\/api\/compteurs$/.test(r.url())) comptes.push(JSON.parse(r.postData() || '{}').evenement) })
+  await entrer(tel.page, 'Paul')
+  await compte(tel.page)
+  const bouton = tel.page.getByRole('button', { name: 'Me prévenir', exact: true })
+  await bouton.waitFor({ timeout: 20000 })
+  await pause(700)
+  dit(comptes.filter(x => x === 'push_dispo').length === 1 && !comptes.includes('push_indispo'),
+    `à l’ouverture, ce téléphone est compté une fois : il sait recevoir (${comptes.join(', ')})`)
+  const avant = (await appareils(tel.page))?.length
+  tel.natif.pasDeJeton = true
+  await bouton.click()
+  await jusqua(() => comptes.includes('push_echec_natif'))
+  await pause(500)
+  dit(comptes.includes('push_geste') && comptes.includes('push_echec_natif') && !comptes.includes('push_ok'),
+    `le geste et son échec sont comptés, sans rien sur qui (${comptes.join(', ')})`)
+  dit(await bouton.count() === 1 && (await appareils(tel.page))?.length === avant,
+    'après l’échec, le bouton « Me prévenir » reste (la section ne disparaît plus) et rien n’est enregistré')
+  tel.natif.pasDeJeton = false
+  await bouton.click()
+  await tel.page.getByRole('button', { name: 'Ne plus me prévenir' }).waitFor({ timeout: 8000 })
+  dit(comptes.includes('push_ok') && (await appareils(tel.page))?.length === avant + 1,
+    'réessayé, le geste aboutit : enregistré, et compté « push_ok »')
+  await tel.page.getByRole('button', { name: 'Ne plus me prévenir' }).click()
+  await tel.page.getByRole('button', { name: 'Me prévenir', exact: true }).waitFor({ timeout: 8000 })
+  await tel.ctx.close()
+}
+
 // --- 1. les réglages d'une liste gratuite
 await android.page.goto(`${BASE}/g/${GRATUITE}/reglages`, { waitUntil: 'networkidle' })
 await android.page.getByRole('heading', { name: 'Qui en est' }).waitFor({ timeout: 20000 })
