@@ -1307,4 +1307,7 @@ export default {
   'FeuilleInviter.etape1': "Katrs vērtē atsevišķi, neredzot otra balsis.",
   'FeuilleInviter.etape2': "Vārdi, kas patīk jums abiem, kļūst par jūsu sakritībām.",
   'FeuilleInviter.plusTard': "Vēlāk",
+  // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
+  'LienFavoris.avant': "babyNamed biežāk Google rezultātos:",
+  'LienFavoris.nouvelOnglet': " (Google, jaunā cilnē)"
 } satisfies Record<string, Texte>

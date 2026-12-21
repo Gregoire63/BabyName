@@ -1326,4 +1326,7 @@ export default {
   'FeuilleInviter.etape1': "Każde z Was ocenia osobno, nie widząc głosów drugiej osoby.",
   'FeuilleInviter.etape2': "Imiona, które podobają się Wam obojgu, stają się Waszymi dopasowaniami.",
   'FeuilleInviter.plusTard': "Później",
+  // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
+  'LienFavoris.avant': "babyNamed częściej w wynikach Google:",
+  'LienFavoris.nouvelOnglet': " (Google, nowa karta)"
 } satisfies Record<string, Texte>

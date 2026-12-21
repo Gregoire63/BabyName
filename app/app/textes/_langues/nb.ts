@@ -1300,4 +1300,7 @@ export default {
   'FeuilleInviter.etape1': "Dere sveiper hver for dere, uten å se den andres stemmer.",
   'FeuilleInviter.etape2': "Navnene dere begge liker, blir matchene deres.",
   'FeuilleInviter.plusTard': "Senere",
+  // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
+  'LienFavoris.avant': "Se babyNamed oftere i Google:",
+  'LienFavoris.nouvelOnglet': " (Google, ny fane)"
 } satisfies Record<string, Texte>

@@ -1281,4 +1281,7 @@ export default {
   'FeuilleInviter.etape1': "Jeder swipt für sich, ohne die Stimmen des anderen zu sehen.",
   'FeuilleInviter.etape2': "Die Namen, die Sie beide mögen, werden zu Ihren Matches.",
   'FeuilleInviter.plusTard': "Später",
+  // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
+  'LienFavoris.avant': "babyNamed häufiger in Google sehen:",
+  'LienFavoris.nouvelOnglet': " (Google, neuer Tab)"
 } satisfies Record<string, Texte>

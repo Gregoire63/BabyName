@@ -599,6 +599,7 @@ const ouvrir = (n: string) => { fiche.value = parNom.value.get(n) ?? null }
           </NuxtLink>
         </template>
 
+        <LienFavoris class="credit" />
         <p class="mini doux credit">
           {{ stats?.total.toLocaleString(locale) ?? '…' }} {{ $t('SectionAccueil.credit') }}<template v-if="!coquille.dansApp"> · <a href="/prenoms/" class="lien">{{ $t('SectionAccueil.toutesFiches') }}</a> · <a href="/prenoms/carte/" class="lien">{{ $t('SectionAccueil.carte') }}</a></template><br>
           <button type="button" class="version" @click="vider">
