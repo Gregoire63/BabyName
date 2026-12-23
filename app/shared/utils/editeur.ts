@@ -53,10 +53,13 @@ export const EDITEUR = {
    */
   // CM2C : adhésion de l'entreprise (SIRET ci-dessus) du 16/12/2026 pour 3 ans,
   // prise pour Vue du ciel ; même entreprise, donc même médiateur (18/12/2026).
+  // Sa convention (art. 3-2) demande d'indiquer aussi le téléphone et l'e-mail.
   mediateur: {
     nom: 'CM2C (Centre de la médiation de la consommation de conciliateurs de justice)',
     adresse: '49 rue de Ponthieu, 75008 Paris',
-    site: 'https://www.cm2c.net'
+    site: 'https://www.cm2c.net',
+    email: 'declarer-un-litige@cm2c.net',
+    telephone: '01 89 47 00 14'
   },
 
   /**
@@ -77,7 +80,7 @@ export const EDITEUR = {
  * c'est sa date (achats_apple.achete_le) qui dit quelle version valait.
  */
 export const VERSIONS_TEXTES = {
-  conditions: '2026-12-18',
+  conditions: '2026-12-23',
   confidentialite: '2026-12-18',
   accessibilite: '2026-09-25'
 } as const

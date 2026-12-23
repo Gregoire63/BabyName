@@ -1457,7 +1457,8 @@ mentions légales, conditions, confidentialité, pied de facture Stripe et
 - **médiateur de la consommation** — obligatoire pour vendre à des
   particuliers, même 6 € (art. L612-1 ; amende jusqu'à 3 000 € pour une
   personne physique). Adhérer à un médiateur agréé (liste sur
-  economie.gouv.fr/mediation-conso), puis `mediateur: { nom, adresse, site }` ;
+  economie.gouv.fr/mediation-conso), puis
+  `mediateur: { nom, adresse, site, email, telephone }` ;
 - **régime de TVA** (voir « TVA »).
 
 La plateforme européenne de règlement en ligne des litiges (RLL/ODR) a fermé

@@ -279,7 +279,9 @@ const vente = useVente()
       <strong>{{ e.mediateur.nom }}</strong>
       <template v-if="e.mediateur.adresse">, {{ e.mediateur.adresse }}</template>
       <template v-if="e.mediateur.site">, <a :href="e.mediateur.site" rel="noopener">{{ e.mediateur.site.replace(/^https?:\/\//, '') }}</a></template>
-      <template v-else>, <ACompleter quoi="site du médiateur" /></template>.
+      <template v-else>, <ACompleter quoi="site du médiateur" /></template>
+      <template v-if="e.mediateur.email">, <a :href="`mailto:${e.mediateur.email}`">{{ e.mediateur.email }}</a></template>
+      <template v-if="e.mediateur.telephone">, téléphone {{ e.mediateur.telephone.replace(/ /g, '\u00A0') }}</template>.
     </template>
     <template v-else>en cours de traitement.</template>
   </p>
