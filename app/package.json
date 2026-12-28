@@ -37,6 +37,9 @@
   "overrides": {
     "miniflare": {
       "ws": "^8.23.1"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.3"
     }
   },
   "engines": {
