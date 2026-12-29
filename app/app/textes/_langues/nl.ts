@@ -1291,6 +1291,11 @@ export default {
   'FeuilleInviter.etape1': "Ieder swipet voor zich, zonder de stemmen van de ander te zien.",
   'FeuilleInviter.etape2': "De namen die u allebei mooi vindt, worden uw matches.",
   'FeuilleInviter.plusTard': "Later",
+  'FeuilleRappel.titre': "Zullen we u morgen een seintje geven?",
+  'FeuilleRappel.texte': "Morgenochtend staan er {n} nieuwe namen voor u klaar. Eén bericht, en u gaat verder waar u gebleven was.",
+  'FeuilleRappel.detail': "We laten het ook weten als u allebei dezelfde naam mooi vindt, of als de andere ouder voorop loopt. U zet het uit in Mijn account.",
+  'FeuilleRappel.oui': "Herinner me morgenochtend",
+  'FeuilleRappel.non': "Later",
   // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
   'LienFavoris.avant': "babyNamed vaker zien in Google:",
   'LienFavoris.nouvelOnglet': " (Google, nieuw tabblad)"

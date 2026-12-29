@@ -1300,6 +1300,11 @@ export default {
   'FeuilleInviter.etape1': "Dere sveiper hver for dere, uten å se den andres stemmer.",
   'FeuilleInviter.etape2': "Navnene dere begge liker, blir matchene deres.",
   'FeuilleInviter.plusTard': "Senere",
+  'FeuilleRappel.titre': "Skal vi minne deg på det i morgen?",
+  'FeuilleRappel.texte': "{n} nye navn venter i morgen tidlig. Én melding, og du fortsetter der du slapp.",
+  'FeuilleRappel.detail': "Vi sier også fra når dere begge liker samme navn, eller når den andre forelderen ligger foran. Du slår det av i Min konto.",
+  'FeuilleRappel.oui': "Minn meg på det i morgen tidlig",
+  'FeuilleRappel.non': "Senere",
   // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
   'LienFavoris.avant': "Se babyNamed oftere i Google:",
   'LienFavoris.nouvelOnglet': " (Google, ny fane)"

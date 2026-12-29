@@ -4,7 +4,7 @@
  * « Vous avez un nouvel accord » arrive quand l'autre trie de son côté : la
  * seule chose que le site ne sait pas faire. Le téléphone demande la
  * permission UNE fois (iOS ne la redemande jamais) : on ne la demande donc
- * que sur un geste — le bouton de « Mon compte », ou celui de la fête d'un accord —
+ * que sur un geste — le bouton de « Mon compte », celui de la fête d'un accord, ou ceux du mur (FeuilleRappel, SectionTrier) —
  * jamais à l'ouverture.
  *
  * ET RIEN NE S'ENREGISTRE SANS CE GESTE. Certains téléphones (Android avant
@@ -129,6 +129,9 @@ export function usePush() {
     if (etat.value === 'absent') etat.value = 'a-demander'
   }
 
+  /** La question du premier mur s'est ouverte (FeuilleRappel). */
+  const proposee = () => compter('push_propose')
+
   /** Couper ici, sans toucher aux réglages du téléphone. */
   async function couper() {
     poser(CLE_PUSH_COUPE, '1')
@@ -137,7 +140,7 @@ export function usePush() {
     if (etat.value === 'actif') etat.value = 'coupe'
   }
 
-  return { etat: readonly(etat), activer, couper }
+  return { etat: readonly(etat), activer, couper, proposee }
 }
 
 /**

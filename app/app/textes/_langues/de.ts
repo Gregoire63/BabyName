@@ -1281,6 +1281,11 @@ export default {
   'FeuilleInviter.etape1': "Jeder swipt für sich, ohne die Stimmen des anderen zu sehen.",
   'FeuilleInviter.etape2': "Die Namen, die Sie beide mögen, werden zu Ihren Matches.",
   'FeuilleInviter.plusTard': "Später",
+  'FeuilleRappel.titre': "Sollen wir Sie morgen erinnern?",
+  'FeuilleRappel.texte': "{n} neue Namen warten morgen früh auf Sie. Eine Nachricht, und Sie machen dort weiter, wo Sie aufgehört haben.",
+  'FeuilleRappel.detail': "Wir melden uns auch, wenn Ihnen beiden ein Name gefällt oder wenn der andere Elternteil einen Vorsprung hat. Abschalten können Sie das unter Mein Konto.",
+  'FeuilleRappel.oui': "Morgen früh erinnern",
+  'FeuilleRappel.non': "Später",
   // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
   'LienFavoris.avant': "babyNamed häufiger in Google sehen:",
   'LienFavoris.nouvelOnglet': " (Google, neuer Tab)"

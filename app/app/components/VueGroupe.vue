@@ -117,6 +117,17 @@ const enTete = computed(() => {
   return entreesAjouts.value.map(a => c.get(a.prenom) ?? ficheAjoutee(a))
 })
 
+/** Des prénoms que l'autre parent a déjà jugés et pas moi, oui et non mêlés,
+ *  sans dire lesquels : la pile en glisse un de temps en temps (SectionTrier).
+ *  Rien ne l'attend : sans lui, la pile est celle d'avant. */
+const melange = shallowRef<string[]>([])
+async function rechargerMelange() {
+  const decideurs = (etat.value?.membres ?? []).filter((m: any) => m.role !== 'observateur')
+  if (decideurs.length < 2 || etat.value?.moi?.role === 'observateur') { melange.value = []; return }
+  const r = await $fetch<{ prenoms: string[] }>(`/api/groupes/${gid}/melange`).catch(() => null)
+  if (r) melange.value = r.prenoms
+}
+
 async function rechargerCommuns() {
   communs.value = await $fetch<any[]>(`/api/groupes/${gid}/communs`).catch(() => [])
 }
@@ -323,6 +334,7 @@ async function recharger() {
   chargeLe = Date.now()
 
   remapperAimes()
+  rechargerMelange()
 }
 
 function remapperAimes() {
@@ -510,6 +522,7 @@ const partage: EtatGroupe = {
   gid, etat, catalogue, parNom, origines, filtres, dejaVotes, aimes, vetos,
   mesVetos, poserVeto, retirerVeto, dejaPris, parDejaPris, ajouterDejaPris,
   retirerDejaPris, graphiesDe, ajouts, ajouterPrenom, retirerAjout, enTete,
+  melange, rechargerMelange,
   proposer, retirerProposition, favoris, basculerFavori,
   communs, rechargerCommuns, votes, rechargerVotes, voter, feter,
   pret, recharger, ouvrirFiche, ouvrirFiltres, allerA, ouvrirDebloquer, verifierPaiement,

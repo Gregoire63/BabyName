@@ -3,6 +3,7 @@
  * quand la feuille Débloquer s'ouvre, « debloquer » quand on touche son
  * bouton. Les notifications des apps (usePush) : « push_dispo » ou
  * « push_indispo », une fois par jour et par téléphone (le natif répond-il ?) ;
+ * « push_propose », quand la question du premier mur s'ouvre (FeuilleRappel) ;
  * puis, à chaque geste « Me prévenir », « push_geste » et son issue :
  * « push_ok », « push_refus », « push_echec_natif » (pas de jeton du
  * téléphone), « push_echec_serveur » (jeton refusé par api/appareils). Sans
@@ -16,7 +17,7 @@
  */
 const EVENEMENTS = new Set([
   'offre', 'debloquer',
-  'push_dispo', 'push_indispo', 'push_geste', 'push_ok', 'push_refus', 'push_echec_natif', 'push_echec_serveur',
+  'push_dispo', 'push_indispo', 'push_propose', 'push_geste', 'push_ok', 'push_refus', 'push_echec_natif', 'push_echec_serveur',
 ])
 
 export default defineEventHandler(async (e) => {

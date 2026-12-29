@@ -184,6 +184,31 @@ const devant = computed(() => {
  */
 const tete = shallowRef<Prenom[]>([])
 
+/**
+ * UNE CARTE SUR TROIS EST UN PRÉNOM QUE L'AUTRE A DÉJÀ JUGÉ, tant qu'il en
+ * reste. Sans cela, chacun suit ses propres goûts et les deux piles ne se
+ * croisent presque jamais : pas d'accord, faute d'avoir jugé les mêmes.
+ *
+ * Rien ne le signale, et ce n'est pas forcément un oui (server/utils/votes.ts,
+ * melange). Les filtres tiennent : un prénom qu'ils écartent n'y entre pas.
+ * Ce que la liste met en tête exprès (enTeteAJuger) garde la priorité.
+ */
+const PAS_MELANGE = 3
+let posees = 0
+function prochainMele(garde: Prenom[]): Prenom | null {
+  const sons = new Set(garde.map(p => p.gp))
+  for (const nom of g.melange.value) {
+    const gp = g.parNom.value.get(nom)?.gp
+    if (gp === undefined || sons.has(gp)) continue
+    const c = pileParGroupe.value.get(gp)
+    if (c) return c
+  }
+  return null
+}
+/** L'autre trie peut-être en ce moment : on relit tous les 20 votes. */
+const RELIRE_MELANGE = 20
+let depuisMelange = 0
+
 watch(devant, (premieres) => {
   const pile = dispo.value
   const garde: Prenom[] = []
@@ -194,9 +219,20 @@ watch(devant, (premieres) => {
       ?? (p.ajout ? undefined : pile.find(x => x.l === p.l))
     if (frais && !vus.has(p.l)) { garde.push(frais); vus.add(p.l) }
   }
+  const voulus = new Set(enTeteAJuger.value.map(p => p.l))
   for (const p of premieres) {
     if (garde.length >= TETE) break
-    if (!vus.has(p.l)) { garde.push(p); vus.add(p.l) }
+    if (vus.has(p.l)) continue
+    if (!voulus.has(p.l)) {
+      const mele = posees++ % PAS_MELANGE === PAS_MELANGE - 1 ? prochainMele(garde) : null
+      if (mele) {
+        garde.push(mele); vus.add(mele.l)
+        if (garde.length >= TETE) break
+        if (vus.has(p.l)) continue
+        posees++
+      }
+    }
+    garde.push(p); vus.add(p.l)
   }
   tete.value = garde
 }, { immediate: true })
@@ -439,8 +475,38 @@ function proposerOffre(delai = 0) {
 // 1) Le mur tombe pendant le tri. Le delai laisse la derniere carte finir
 //    son envol. Pas a l'ouverture d'une liste deja bloquee : ce n'est pas
 //    « atteindre le max », c'est revenir voir ses accords.
+/**
+ * Au PREMIER mur, dans l'app des stores, la feuille qui s'ouvre propose le
+ * rappel du lendemain (FeuilleRappel) et non l'offre : une fois par
+ * téléphone, et seulement à qui n'a encore rien décidé. Une seule feuille à
+ * la fois : l'offre attend le retour sur l'onglet, ou son bouton sur le mur.
+ */
+const push = usePush()
+const rappelOuvert = ref(false)
+const CLE_RAPPEL = 'pr_rappel_propose'
+let rappelSession = false
+let minuteurRappel: any = null
+function rappelAProposer() {
+  if (rappelSession || push.etat.value !== 'a-demander') return false
+  try { return !localStorage.getItem(CLE_RAPPEL) } catch { return true }
+}
+function proposerRappel(delai: number) {
+  clearTimeout(minuteurRappel)
+  minuteurRappel = setTimeout(() => {
+    if (!bloqueGratuit.value || !props.actif || !rappelAProposer()) return
+    if (document.querySelector('[aria-modal="true"]')) return
+    rappelSession = true
+    try { localStorage.setItem(CLE_RAPPEL, '1') } catch { /* mémoire seule */ }
+    rappelOuvert.value = true
+  }, delai)
+}
+onUnmounted(() => clearTimeout(minuteurRappel))
 let aVoteIci = false // le mur doit tomber SOUS un vote, pas au chargement
-watch(bloqueGratuit, (b, avant) => { if (b && !avant && aVoteIci) proposerOffre(700) })
+watch(bloqueGratuit, (b, avant) => {
+  if (!b || avant || !aVoteIci) return
+  if (rappelAProposer()) proposerRappel(700)
+  else proposerOffre(700)
+})
 // 2) Retour sur l'onglet « Trier » alors que la liste est bloquee.
 watch(() => props.actif, (a, avant) => { if (a && avant === false) proposerOffre(250) })
 onUnmounted(() => clearTimeout(minuteurOffre))
@@ -494,7 +560,6 @@ const mesCoups = computed(() => {
   return r
 })
 const APERCU = 8
-const push = usePush()
 
 // Bloque devant le mur : si l'autre parent paie pendant ce temps, le mur doit
 // tomber tout seul. Une relecture legere toutes les 15 s, seulement ici,
@@ -782,6 +847,7 @@ async function voter(valeur: 0 | 1 | 2) {
       return null
     })
   if (r?.quota) quotaVif.value = r.quota
+  if (r && ++depuisMelange >= RELIRE_MELANGE) { depuisMelange = 0; g.rechargerMelange() }
   // Le serveur a parle : c'est son quota qui tient le mur, ou le leve (un
   // vote qui n'a pas pu partir n'a rien consomme).
   murAnticipe.value = false
@@ -1036,7 +1102,7 @@ async function confirmerFamille() {
         <p v-if="push.etat.value === 'actif'" class="mini doux" style="margin:0">
           {{ $t('SectionTrier.rappelActif') }}
         </p>
-        <button v-else-if="push.etat.value === 'a-demander'" type="button" class="btn btn-0 mini"
+        <button v-else-if="push.etat.value === 'a-demander'" type="button" class="btn"
                 @click="push.activer()">
           {{ $t('SectionTrier.rappelDemander') }}
         </button>
@@ -1148,6 +1214,8 @@ async function confirmerFamille() {
     <FeuilleTempete v-if="tempeteDe" :p="tempeteDe" @fermer="tempeteDe = null" />
 
     <FeuilleInviter v-if="inviterOuvert" @fermer="inviterOuvert = false" />
+
+    <FeuilleRappel v-if="rappelOuvert" :jour="quotaServeur?.limite_jour ?? ''" @fermer="rappelOuvert = false" />
 
 
     <Transition name="confirme">

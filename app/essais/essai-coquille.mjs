@@ -359,10 +359,11 @@ await entrer(aliceWeb.page, 'Alice')
   await aliceWeb.page.waitForURL(new RegExp(`/g/${GRATUITE}/swipe`), { timeout: 20000 })
   await pause(1200)
   dit(messages().length === n, 'repasser par le même lien n’est pas une arrivée : rien ne part')
-  // Deux oui d'Alice, que Paul rejoindra depuis ses deux téléphones.
-  const v1 = await voter(aliceWeb.page, GRATUITE, 'Louise', 2), v2 = await voter(aliceWeb.page, GRATUITE, 'Jeanne', 2)
+  // Un oui d'Alice, que Paul rejoindra depuis son Android (Jeanne, pour
+  // l'iPhone, vient plus bas : la pile de Paul la lui montrerait d'ici là).
+  const v1 = await voter(aliceWeb.page, GRATUITE, 'Louise', 2)
   await pause(800)
-  dit(v1.status === 200 && v2.status === 200 && messages().length === n,
+  dit(v1.status === 200 && messages().length === n,
     'un oui que personne n’a encore rejoint n’est pas un accord : rien ne part')
 }
 
@@ -519,6 +520,7 @@ await ios.page.getByRole('heading', { name: 'Qui en est' }).waitFor({ timeout: 2
     `le thème choisi dans l’app est dit au natif, avec sa couleur de fond (${sombre?.fond} puis ${clair?.fond})`)
   await fermerFeuille(ios.page)
 }
+await voter(aliceWeb.page, GRATUITE, 'Jeanne', 2)
 await ficheEtFete(ios, 'Jeanne', 'ios')
 {
   // --- 5. c'est à la fête d'un accord qu'on propose d'être prévenu du suivant
@@ -549,7 +551,7 @@ await classement(ios, 'ios')
   await dev(paulWeb.page, { action: 'debloquer', groupe: GRATUITE })
   await ios.natif.dire({ type: 'actif' })
   await ios.page.waitForSelector('.carte.fiche:not(.derriere) .nom', { timeout: 10000 })
-  dit(await ios.page.locator('.vide').count() === 0,
+  dit(await ios.page.locator('.vide h2').count() === 0,
     'une liste débloquée sur le site l’est dans l’app dès qu’on y revient : le mur tombe, les cartes reviennent')
   await ios.page.goto(`${BASE}/g/${GRATUITE}/classement`, { waitUntil: 'networkidle' })
   await ios.page.waitForSelector('[role="tab"]', { timeout: 20000 })

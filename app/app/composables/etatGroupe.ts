@@ -64,6 +64,10 @@ export interface EtatGroupe {
   /** Ce que la liste met en tête de pile, dans l'ordre d'arrivée : prénoms
    *  ajoutés (fiche de useAjouts) et prénoms proposés (fiche du catalogue). */
   enTete: ComputedRef<Prenom[]>
+  /** Prénoms déjà jugés par l'autre parent et pas par moi, oui et non mêlés,
+   *  sans dire lesquels (server/utils/votes.ts, melange). */
+  melange: Ref<string[]>
+  rechargerMelange: () => Promise<void>
   /** Proposer à la liste, sans le dire, un prénom du catalogue qu'on vient
    *  d'aimer sur sa carte épinglée (recherche, adresse). Vrai s'il vient de
    *  l'être. */
@@ -140,7 +144,7 @@ const CHAMPS = [
   'gid', 'etat', 'catalogue', 'parNom', 'origines', 'filtres', 'dejaVotes',
   'aimes', 'vetos', 'mesVetos', 'poserVeto', 'retirerVeto', 'dejaPris',
   'parDejaPris', 'ajouterDejaPris', 'retirerDejaPris', 'graphiesDe', 'ajouts',
-  'ajouterPrenom', 'retirerAjout', 'enTete', 'proposer',
+  'ajouterPrenom', 'retirerAjout', 'enTete', 'melange', 'rechargerMelange', 'proposer',
   'retirerProposition', 'favoris',
   'basculerFavori', 'communs', 'rechargerCommuns', 'votes', 'rechargerVotes',
   'voter', 'feter', 'pret', 'recharger', 'ouvrirFiche', 'ouvrirFiltres', 'allerA',

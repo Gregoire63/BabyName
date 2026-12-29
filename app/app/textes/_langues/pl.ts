@@ -1326,6 +1326,11 @@ export default {
   'FeuilleInviter.etape1': "Każde z Was ocenia osobno, nie widząc głosów drugiej osoby.",
   'FeuilleInviter.etape2': "Imiona, które podobają się Wam obojgu, stają się Waszymi dopasowaniami.",
   'FeuilleInviter.plusTard': "Później",
+  'FeuilleRappel.titre': "Przypomnieć Ci jutro?",
+  'FeuilleRappel.texte': "Jutro rano czekają nowe imiona: {n}. Jedna wiadomość i wracasz tam, gdzie skończyła się dzisiejsza lista.",
+  'FeuilleRappel.detail': "Napiszemy też, gdy to samo imię spodoba się Wam obojgu albo gdy drugi rodzic Cię wyprzedzi. Wyłączysz to w sekcji Moje konto.",
+  'FeuilleRappel.oui': "Przypomnij mi jutro rano",
+  'FeuilleRappel.non': "Później",
   // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
   'LienFavoris.avant': "babyNamed częściej w wynikach Google:",
   'LienFavoris.nouvelOnglet': " (Google, nowa karta)"

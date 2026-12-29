@@ -81,7 +81,7 @@ export const EDITEUR = {
  */
 export const VERSIONS_TEXTES = {
   conditions: '2026-12-23',
-  confidentialite: '2026-12-18',
+  confidentialite: '2026-12-29',
   accessibilite: '2026-09-25'
 } as const
 

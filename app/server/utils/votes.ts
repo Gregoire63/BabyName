@@ -426,3 +426,60 @@ export async function mesNon(groupeId: number, moi: string, limite: number) {
     .slice(0, limite)
     .map(({ prenom, instant, balayage }) => ({ prenom, vote_le: new Date(instant * 1000).toISOString(), balayage }))
 }
+
+// ------------------------------------------------------------- la rencontre
+
+/** Un non pour deux oui (ou neutres), au plus. */
+const OUI_PAR_NON = 2
+
+/** Un rang qui ne dit rien (FNV-1a) : stable d'un appel à l'autre pour une
+ *  même personne, sans rapport avec la valeur du vote ni son instant. */
+function rang(sel: string, prenom: string) {
+  let h = 0x811c9dc5
+  for (const c of `${sel}:${prenom}`) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193)
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13
+  return h >>> 0
+}
+
+/**
+ * CE QUE LES AUTRES ONT JUGÉ ET MOI PAS, à glisser dans ma pile.
+ *
+ * Au 3e oui, chaque pile se range selon les goûts de chacun (useCatalogue,
+ * noteur) : deux parents aux goûts différents finissaient leurs 150 prénoms
+ * de départ sans avoir jugé les mêmes, donc sans un accord possible (trois
+ * couples sur six fin décembre 2026).
+ *
+ * LE VOTE RESTE AVEUGLE. Ne rendre que les oui dirait qui aime quoi : on y
+ * mêle des non (un pour deux), et l'ordre vient de `rang`. Les non se
+ * choisissent sur TOUS les votes de l'autre, avant de retirer ce que j'ai
+ * jugé : leur choix ne bouge pas à chaque geste de ma part.
+ *
+ * Seuls les prénoms jugés pour eux-mêmes comptent : ni les graphies qui ont
+ * suivi, ni les familles écartées d'un coup (une entrée à balayage).
+ */
+export function melange(moi: string, miens: { positifs: Votes; negatifs: Votes },
+  autres: { positifs: Votes; negatifs: Votes }[]): string[] {
+  const parRang = (a: string, b: string) => rang(moi, a) - rang(moi, b) || (a < b ? -1 : 1)
+  const seuls = (v: Votes) => Object.keys(v).filter(p => v[p]!.length < 3)
+  const choisis = new Set<string>()
+  for (const a of autres) {
+    const oui = seuls(a.positifs)
+    if (!oui.length) continue
+    const non = seuls(a.negatifs).sort(parRang).slice(0, Math.ceil(oui.length / OUI_PAR_NON))
+    for (const p of [...oui, ...non]) choisis.add(p)
+  }
+  return [...choisis].filter(p => !entreeDe(miens.positifs, p) && !entreeDe(miens.negatifs, p)).sort(parRang)
+}
+
+/** La même, lue en base : les décideurs seulement (une grand-mère qui observe
+ *  ne fait pas d'accord). Une ligne par membre. */
+export async function melangeVisible(groupeId: number, moi: string): Promise<string[]> {
+  const lignes = await q<{ user_id: string; positifs: string; negatifs: string }>(
+    `select b.user_id, b.positifs, b.negatifs
+       from membres m
+       join bulletins b on b.groupe_id = m.groupe_id and b.user_id = m.user_id
+      where m.groupe_id = ?1 and m.role <> 'observateur'`, [groupeId])
+  const lus = lignes.map(l => ({ user_id: l.user_id, positifs: lireVotes(l.positifs), negatifs: lireVotes(l.negatifs) }))
+  const mien = lus.find(l => l.user_id === moi) ?? { positifs: {}, negatifs: {} }
+  return melange(moi, mien, lus.filter(l => l.user_id !== moi))
+}

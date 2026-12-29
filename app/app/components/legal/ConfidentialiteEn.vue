@@ -182,7 +182,9 @@ const c = CONSERVATION
       the whole list, observers included, with your name and your note. Likewise a name you add to the
       list outside the catalogue: its card says you added it, with your note. A name you found
       through the search and rated yes or neutral goes to the top of the other members’ stacks, but
-      without your name; in a list of two, they may guess where it comes from.
+      without your name; in a list of two, they may guess where it comes from. Names
+      you have already rated, yes or no, may also come up earlier in the other parent’s pile: nothing says that
+      you rated them, or how.
     </li>
     <li><strong>The publisher</strong> has technical access to the database, for maintenance and support. They do not consult it outside these needs.</li>
     <li><strong>Our providers</strong>, solely for what they do for us:</li>

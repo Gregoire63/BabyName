@@ -178,7 +178,9 @@ const c = CONSERVATION
       toute la liste, observateurs compris, avec votre nom et votre note. De même un prénom que vous
       ajoutez à la liste hors du catalogue : sa carte dit que vous l’avez ajouté, avec votre mot. Un
       prénom que vous avez trouvé par la recherche et jugé oui ou neutre, lui, passe en tête de la pile
-      des autres membres sans votre nom ; à deux, on peut deviner d’où il vient.
+      des autres membres sans votre nom ; à deux, on peut deviner d’où il vient. Des
+      prénoms que vous avez déjà jugés, oui comme non, peuvent aussi arriver plus tôt dans la pile de l’autre
+      parent : rien ne dit que vous les avez jugés, ni comment.
     </li>
     <li><strong>L’éditeur</strong> a un accès technique à la base, pour la maintenance et l’assistance. Il ne le consulte pas en dehors de ces besoins.</li>
     <li><strong>Nos prestataires</strong>, uniquement pour ce qu’ils font pour nous :</li>

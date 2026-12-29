@@ -153,6 +153,8 @@ for (let i = 0; i < 5; i++) {
   const b = page.getByRole('button', { name: 'Oui' })
   if (!await b.count()) break
   await b.first().click(); n++; await page.waitForTimeout(700)
+  // Un prénom déjà aimé par Alice : sa fête couvre la pile.
+  if (await page.locator('.fete').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(700) }
 }
 dit(n === 5, `5 swipes d’affilée passent sur la liste payée (${n})`)
 const apresPayee = (await etat(gid)).quota

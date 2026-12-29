@@ -1307,6 +1307,11 @@ export default {
   'FeuilleInviter.etape1': "Katrs vērtē atsevišķi, neredzot otra balsis.",
   'FeuilleInviter.etape2': "Vārdi, kas patīk jums abiem, kļūst par jūsu sakritībām.",
   'FeuilleInviter.plusTard': "Vēlāk",
+  'FeuilleRappel.titre': "Vai rīt atgādināt?",
+  'FeuilleRappel.texte': "Rīt no rīta gaidīs jauni vārdi: {n}. Viens ziņojums, un varēsiet turpināt no tās pašas vietas.",
+  'FeuilleRappel.detail': "Paziņosim arī tad, kad viens un tas pats vārds patiks jums abiem vai kad otrs vecāks būs ticis tālāk. To var izslēgt sadaļā Mans konts.",
+  'FeuilleRappel.oui': "Atgādināt rīt no rīta",
+  'FeuilleRappel.non': "Vēlāk",
   // « Ajouter aux favoris » reste le libellé anglais de Google (LienFavoris.vue).
   'LienFavoris.avant': "babyNamed biežāk Google rezultātos:",
   'LienFavoris.nouvelOnglet': " (Google, jaunā cilnē)"
