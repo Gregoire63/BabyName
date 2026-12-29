@@ -67,6 +67,13 @@ export interface Prenom {
    * c'est `fx` qui dit où il vit. Peut avoir été donné ici avant (courbe).
    */
   hf: boolean
+  /**
+   * Jour de fête, en mois*100 + jour (315 : le 15 mars) ; absent si on n'en
+   * connaît pas de sûr. Le calendrier de l'usage français, lu sur les pages
+   * des jours de Wikipédia (pipeline/fetes.py) ; une graphie sans jour prend
+   * celui de son groupe de prononciation.
+   */
+  fe?: number | null
   /** Chiffres par pays chargé (usePays) : code -> naissances, rang, tendance. */
   px?: Record<string, ChiffreFx>
   /** Pour les pays choisis par la liste (usePays.appliquerPays) : naissances
@@ -288,7 +295,7 @@ export async function chargerCatalogue() {
         // l'INSEE publie par multiples de 5 : le catalogue les stocke divisés
         nb: c.nb?.[k] ? c.nb[k].map((x: number) => x * 5) : null,
         fx: c.fx?.[k] ? c.fx[k].map((v: any) => v ? { n: v[0], rang: v[1], t: v[2] } : null) : null,
-        hf: !!c.hf?.[k], poids: c.n[k]
+        hf: !!c.hf?.[k], fe: c.fe?.[k] || null, poids: c.n[k]
       }
     }
     // Le catalogue est trie par frequence : le premier de chaque groupe est
@@ -479,6 +486,17 @@ export function famille(liste: Prenom[], p: Prenom): string[] {
  * « 51,6 pour 10 000 » ne parle a personne. « 1 sur 194 » se comprend d'un coup
  * d'oeil et se compare sans calcul. Une seule ecriture partout dans l'app.
  */
+/**
+ * « 15 mars », « 1er janvier » ; « 15 March » en anglais. Le jour de fête
+ * (`fe`, mois*100 + jour) dans la langue de l'app.
+ */
+export function jourDeFete(fe: number, loc: string): string {
+  const mois = Math.floor(fe / 100), jour = fe % 100
+  const texte = new Date(Date.UTC(2000, mois - 1, jour))
+    .toLocaleDateString(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  return loc.startsWith('fr') && jour === 1 ? texte.replace(/^1(?=\D)/, '1er') : texte
+}
+
 export function frequenceLisible(f: number): string {
   if (!f || f <= 0) return t('useCatalogue.quasiJamais')
   const n = Math.round(10000 / f)

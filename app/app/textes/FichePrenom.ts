@@ -3,6 +3,7 @@ import type { Textes } from '../composables/useLangue'
 export default {
   fr: {
     fermer: 'Fermer la fiche',
+    fete: 'fête le {date}',
     ailleurs: 'prénom d’ailleurs',
     douteuse: 'Étymologie douteuse ou débattue : à prendre comme une piste, pas comme un fait.',
     probable: 'Étymologie probable : les sources ne sont pas unanimes.',
@@ -69,6 +70,7 @@ export default {
   },
   en: {
     fermer: 'Close name details',
+    fete: 'name day in France: {date}',
     ailleurs: 'name from abroad',
     douteuse: 'Doubtful or disputed etymology: take it as a lead, not a fact.',
     probable: 'Probable etymology: the sources do not all agree.',

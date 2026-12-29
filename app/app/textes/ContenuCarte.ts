@@ -10,6 +10,8 @@ export default {
     aussiEcrit: 'aussi écrit {liste}',
     voirPlus: 'Voir plus',
     sensProbable: 'sens probable',
+    // Le jour de fête (calendrier français, d'après Wikipédia)
+    fete: 'fête le {date}', feteSeule: 'Fête le {date}',
     desNaissances: 'des naissances',
     moyenneDe: 'moyenne de {nom}',
     pasDonne: 'pas donné',
@@ -53,6 +55,8 @@ export default {
     aussiEcrit: 'also spelt {liste}',
     voirPlus: 'See more',
     sensProbable: 'probable meaning',
+    // The name day (French calendar, from Wikipedia)
+    fete: 'name day in France: {date}', feteSeule: 'Name day in France: {date}',
     desNaissances: 'of births',
     moyenneDe: '{nom} average',
     pasDonne: 'not given',

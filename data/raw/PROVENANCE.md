@@ -231,3 +231,30 @@ Express, Licence Ouverte 2.0.
 `pipeline/carte.py` en tire `app/public/data/carte/fr.json` (top 3 par zone,
 année et sexe) et les deux GeoJSON allégés. Pas de commune : l'INSEE ne les
 publie pas (secret statistique).
+
+
+---
+
+# Jours de fête (wikipedia_*.json, fetes.json)
+
+**Wikipédia en français**, contributeurs de Wikipédia, licence CC BY-SA 4.0.
+Lu par l'API de fr.wikipedia.org le 29/12/2026 (`pipeline/fetes_telecharger.py`,
+depuis le poste de Greg : Wikipédia n'est pas joignable côté cloud).
+
+- `wikipedia_prenoms_du_jour.json` : pour chacune des 366 pages de jours
+  (« 15 mars »), la seule section « Prénoms du jour » (« Bonne fête aux
+  Louise… »), avec l'identifiant de la révision lue. 26 pages n'en ont pas
+  (25 août, 6 décembre…).
+- `wikipedia_fete_des_prenoms.json` : la section « Fête et saint patron » des
+  pages « Prénom (prénom) », pour les 4 000 prénoms les plus donnés ; 198 en
+  ont une.
+- `fetes.json` : ce qu'en tire `pipeline/fetes.py`, {prénom: [jour, mois,
+  source]} (A : page du jour, B : page du prénom, AB : les deux). Règles dans
+  le script ; un prénom dont les sources hésitent entre deux jours n'en a
+  aucun. Six corrections à la main (Louis, Nicolas, Joseph, Valentin, Jeanne,
+  Benoît), chacune vérifiée contre la page du jour.
+
+Ce n'est ni le calendrier des Postes ni Nominis (droits non accordés).
+L'ancienne extraction Wikidata (le saint le plus connu de chaque prénom) est
+abandonnée : 2 dates justes sur 30 prénoms courants (Nicolas au 13 novembre).
+`pipeline/export_catalogue.py` met le jour dans la colonne `fe` du catalogue.
