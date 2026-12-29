@@ -96,14 +96,15 @@ dit(await page.locator('.fete').count() === 0 && await page.locator('.volets, .o
     '« Voir nos accords » ferme la fête et emmène au classement')
 
 // ---------- 2 bis. la suite de l'accord mène là où elle promet -------------
-// Alice dit oui à trois prénoms que Paul n'a pas encore jugés : autant
-// d'accords à venir. Elle vote depuis son propre navigateur.
+// Alice dit oui à quatre prénoms que Paul n'a pas encore jugés : autant
+// d'accords à venir (Héloïse sert plus bas, en 2 ter). Elle vote depuis son
+// propre navigateur.
 const ctxA = await nav.newContext({ viewport: { width: 390, height: 844 } })
 const pageA = await ctxA.newPage()
 await pageA.goto(`${BASE}/connexion`, { waitUntil: 'networkidle' })
 await entrerComme(pageA, 'Alice')
 await pageA.waitForSelector('.bento', { timeout: 20000 })
-for (const p of ['Capucine', 'Apolline', 'Clémence']) {
+for (const p of ['Capucine', 'Apolline', 'Clémence', 'Héloïse']) {
   await pageA.evaluate(async (p) => fetch('/api/groupes/1/vote', { method: 'POST',
     headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prenom: p, valeur: 2 }) }), p)
 }
@@ -142,6 +143,20 @@ dit(/Capucine Raturat/.test(essaiNom),
     `avec le nom enregistré, l’accord donne tout de suite le prénom en entier (« ${essaiNom.slice(0, 70)} »)`)
 await page.locator('.fete .btn', { hasText: 'Continuer à trier' }).click()
 await page.waitForTimeout(600)
+
+// ---------- 2 ter. un non ou un neutre ne dit rien du vote de l'autre ------
+// Alice a dit oui à Clémence et à Héloïse, que Paul n'a pas jugées. Le
+// bandeau « Alice aussi » ne vient qu'après un oui : après un non ou un
+// neutre, il dirait ce qu'Alice a voté, et le vote ne serait plus aveugle.
+for (const [nom, touche, vote] of [['Clémence', 'ArrowLeft', 'un non'], ['Héloïse', 'ArrowDown', 'un neutre']]) {
+  await pileSur(nom)
+  await page.keyboard.press(touche)
+  await page.waitForTimeout(1600)
+  const b = (await page.locator('.retour').allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim()
+  dit(b === '' && await page.locator('.fete').count() === 0,
+      b ? `après ${vote} de Paul, le bandeau révèle le vote d’Alice : « ${b} »`
+        : `après ${vote} de Paul à ${nom}, rien ne dit qu’Alice l’aimait`)
+}
 
 // ---------- 3. inviter une 3e personne est expliqué ---------------------
 await page.locator('.onglets button', { hasText: 'La liste' }).click()
