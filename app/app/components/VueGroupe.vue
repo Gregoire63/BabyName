@@ -129,8 +129,28 @@ async function rechargerMelange() {
 }
 
 async function rechargerCommuns() {
-  communs.value = await $fetch<any[]>(`/api/groupes/${gid}/communs`).catch(() => [])
+  communs.value = reunirCommuns(await $fetch<any[]>(`/api/groupes/${gid}/communs`).catch(() => []))
 }
+
+/**
+ * Un accord par SON (utils/reunirSons) : Elya et ses onze autres graphies ne
+ * font qu'une ligne ; `memes` garde les autres. La porte celle qui a un
+ * commentaire, sinon celle qu'on a rangée, sinon la plus donnée. Rejouable sur
+ * une liste déjà réunie : le catalogue peut arriver après les accords.
+ */
+function reunirCommuns(liste: any[]): any[] {
+  const plate = liste.flatMap((c: any) => [c, ...(c.memes ?? [])])
+  const poids = (c: any) => [c.nb_commentaires > 0 ? 1 : 0, c.nouveau ? 0 : 1, parNom.value.get(c.prenom)?.poids ?? 0]
+  const prefere = (a: any, b: any) => {
+    const x = poids(a), y = poids(b), i = x.findIndex((v, k) => v !== y[k])
+    return i >= 0 && x[i]! > y[i]!
+  }
+  return reunirSons(plate, nom => parNom.value.get(nom)?.gp, prefere)
+    .map(({ tete, memes }) => { tete.memes = memes; return tete })
+}
+/** Ce son est-il un accord, sous une graphie ou une autre ? */
+const estCommun = (nom: string) => communs.value.some((c: any) =>
+  c.prenom === nom || c.memes?.some((m: any) => m.prenom === nom))
 
 async function rechargerVotes() {
   const r = await $fetch<any>(`/api/groupes/${gid}/votes`).catch(() => null)
@@ -148,12 +168,15 @@ async function rechargerVotes() {
  * fois la même liste.
  */
 async function voter(prenom: string, valeur: 0 | 1 | 2) {
-  const etait = communs.value.some((c: any) => c.prenom === prenom)
-  await $fetch(`/api/groupes/${gid}/vote`, { method: 'POST', body: { prenom, valeur } })
+  const etait = estCommun(prenom)
+  // Ses autres graphies, si je les ai déjà jugées, suivent ce changement
+  // d'avis (le serveur ne touche pas à celles jugées une par une).
+  const variantes = graphiesDe(prenom).filter(n => dejaVotes.value.has(n))
+  await $fetch(`/api/groupes/${gid}/vote`, { method: 'POST', body: { prenom, valeur, variantes } })
   const s = new Set(dejaVotes.value); s.add(prenom); dejaVotes.value = s
   if (valeur === 0) retirerProposition(prenom).catch(() => null)
   await Promise.all([rechargerVotes(), rechargerCommuns()])
-  return !etait && communs.value.some((c: any) => c.prenom === prenom)
+  return !etait && estCommun(prenom)
 }
 
 /**
@@ -359,6 +382,7 @@ async function appliquerSelection() {
   if (n !== selectionEnCours) return
   appliquerPays(liste, codes)
   catalogue.value = [...liste]
+  communs.value = reunirCommuns(communs.value)
   remapperAimes()
 }
 watch(() => (filtres.value.pays ?? []).join(','), () => { appliquerSelection() })
@@ -541,6 +565,9 @@ onMounted(() => {
   // ranger parmi « mes autres listes ».
   marquerListeCourante(gid)
 })
+// Compté par graphie avant la réunion des sons : un vieux compte plus grand que
+// la liste cacherait les prochains accords.
+watch(communs, (l) => { if (l.length && vus.value > l.length) marquerVus() })
 const nouveaux = computed(() => Math.max(0, communs.value.length - vus.value))
 function marquerVus() {
   vus.value = communs.value.length

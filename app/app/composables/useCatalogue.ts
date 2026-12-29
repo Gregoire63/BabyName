@@ -275,7 +275,9 @@ export async function chargerCatalogue() {
     for (let k = 0; k < d.n; k++) {
       liste[k] = {
         l: c.l[k], slug: sansAccent(c.l[k]).replace(/[^a-z]/g, ''),
-        gp: c.gp ? c.gp[k] : k, fgp: 0, ngp: 1, tgp: 0,
+        // Le groupe de la PILE : Sasha avec Sacha, Charly avec Charlie. Il
+        // est plus large que celui des fiches publiques (`gp` du catalogue).
+        gp: d.sons?.[k] ?? (c.gp ? c.gp[k] : k), fgp: 0, ngp: 1, tgp: 0,
         sexe: d.sexe[c.s[k]], u: c.u[k], f: c.f[k], n: c.n[k], t: c.t[k], p: c.p[k],
         o: c.o[k], r: c.r[k], rv: !!c.rv[k], q: !!(c.q && c.q[k]),
         c: c.c[k], y: c.y[k], k: !!c.k[k], i: c.i[k], e: c.e[k],

@@ -78,11 +78,55 @@ const cleJour = `pr_${g.gid}_${new Date().toISOString().slice(0, 10)}`
 const passentLesFiltres = computed(() =>
   g.pret.value ? filtrer(g.catalogue.value, g.filtres.value) : [])
 
+/** La graphie la plus donnée de chaque son (le catalogue est trié ainsi). */
+const parSonTete = computed(() => {
+  const m = new Map<number, string>()
+  for (const p of g.catalogue.value) if (!m.has(p.gp)) m.set(p.gp, p.l)
+  return m
+})
+
+/**
+ * UN SON JUGÉ NE REVIENT PAS sous une autre orthographe.
+ *
+ * Le vote emporte les graphies que les filtres laissaient passer ; les autres
+ * revenaient une par une dès qu'on élargissait les filtres (Liam, puis Lyam,
+ * puis Liham) : une carte sur dix chez qui trie beaucoup. Désormais :
+ *  - un oui ou un neutre, ou un avis sur la graphie la plus donnée : c'est dit ;
+ *  - un non à une graphie moins courante (Evann) laisse UNE chance à la plus
+ *    courante (Evan) : là, c'est souvent l'orthographe qu'on refusait.
+ * Une exception : si l'autre parent a jugé une autre graphie d'un son que
+ * j'aime, elle passe quand même (melange) — sans quoi l'accord se perdrait.
+ * La recherche, elle, retrouve toujours tout.
+ */
+const sonsJuges = computed(() => {
+  const m = new Map<number, { fini: boolean; aime: boolean }>()
+  const moi = g.etat.value?.moi?.user_id
+  for (const v of g.votes.value ?? []) {
+    if (v.user_id !== moi) continue
+    const gp = g.parNom.value.get(v.prenom)?.gp
+    if (gp === undefined || gp < 0) continue
+    const s = m.get(gp) ?? { fini: false, aime: false }
+    if (v.valeur > 0) s.aime = s.fini = true
+    if (parSonTete.value.get(gp) === v.prenom) s.fini = true
+    m.set(gp, s)
+  }
+  for (const nom of g.melange.value) {
+    if (g.dejaVotes.value.has(nom)) continue
+    const gp = g.parNom.value.get(nom)?.gp
+    if (gp !== undefined && m.get(gp)?.aime) m.delete(gp)
+  }
+  return m
+})
+
 /** Tout ce qui reste a juger, graphie par graphie. Sert au balayage de
  *  famille, qui doit voir les graphies une a une. */
 const dispoBrut = computed(() => {
-  const juges = g.dejaVotes.value, vetos = g.vetos.value
-  return passentLesFiltres.value.filter(p => !juges.has(p.l) && !vetos.has(p.l))
+  const juges = g.dejaVotes.value, vetos = g.vetos.value, sons = sonsJuges.value
+  return passentLesFiltres.value.filter((p) => {
+    if (juges.has(p.l) || vetos.has(p.l)) return false
+    const s = sons.get(p.gp)
+    return !s || (!s.fini && parSonTete.value.get(p.gp) === p.l)
+  })
 })
 
 /**
@@ -345,7 +389,7 @@ function epingler(demande: string, depuisAdresse: boolean) {
     const moi = g.etat.value?.moi?.user_id
     const v = g.votes.value.find((x: any) => x.user_id === moi && x.prenom === p.l)?.valeur
     const pris = g.parDejaPris.value.get(p.l)
-    dire(g.communs.value.some((c: any) => c.prenom === p.l)
+    dire(g.communs.value.some((c: any) => c.prenom === p.l || c.memes?.some((m: any) => m.prenom === p.l))
       ? t('SectionTrier.dejaAccords', { nom: p.l })
       : pris
         ? t('SectionTrier.dejaPris', { nom: p.l, motif: pris.motif })

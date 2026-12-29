@@ -411,7 +411,10 @@ export async function nbCommunsParListe(uid: string): Promise<Map<number, number
     retires.set(Number(r.groupe_id), s)
   }
   const out = new Map<number, number>()
-  for (const [gid, ds] of parListe) out.set(gid, accords(ds, retires.get(gid) ?? new Set()).length)
+  for (const [gid, ds] of parListe) out.set(gid, accords(ds, retires.get(gid) ?? new Set())
+    // Une graphie que chacun n'a fait que laisser suivre (« ph:… ») n'est pas
+    // un accord de plus : l'app réunit les sons, l'accueil compte pareil.
+    .filter(a => ds.some(d => !entreeDe(d.positifs, a.prenom)![2]?.startsWith('ph:'))).length)
   return out
 }
 

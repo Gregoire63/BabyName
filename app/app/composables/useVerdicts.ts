@@ -5,6 +5,8 @@ export interface Verdict {
   /** Mon vote : 0 non, 1 neutre, 2 oui. null si je n'ai pas juge. */
   mien: number | null
   autres: { pseudo: string; valeur: number; observateur: boolean }[]
+  /** Les autres graphies de ce son, dans la même liste (utils/reunirSons). */
+  graphies?: string[]
 }
 
 export const MOT = ['Non', 'Neutre', 'Oui'] as const
@@ -51,9 +53,16 @@ export function useVerdicts() {
 
   const tous = computed(() => [...parPrenom.value.values()])
 
+  const gpDe = (nom: string) => g.parNom.value.get(nom)?.gp
+  const poids = (nom: string) => g.parNom.value.get(nom)?.poids ?? 0
+  /** Une ligne par son, portée par la graphie la plus donnée. */
+  const parSon = (liste: Verdict[]): Verdict[] =>
+    reunirSons(liste, gpDe, (a, b) => poids(a.prenom) > poids(b.prenom))
+      .map(({ tete, memes }) => memes.length ? { ...tete, graphies: memes.map(m => m.prenom) } : tete)
+
   /** Mes prenoms, ranges par verdict, du plus recent au plus ancien. */
   const miens = (valeur: 0 | 1 | 2) =>
-    computed(() => tous.value.filter(v => v.mien === valeur))
+    computed(() => parSon(tous.value.filter(v => v.mien === valeur)))
 
   /**
    * Les desaccords francs : quelqu'un a dit oui, quelqu'un a dit non, et tout
@@ -64,7 +73,13 @@ export function useVerdicts() {
    * server/utils/votes.ts).
    * Un veto non plus : il est volontaire et definitif.
    */
-  const aRevoir = computed(() => tous.value.filter(v => {
+  const aRevoir = computed(() => {
+    // Un son deja commun ne separe plus personne, meme si l'un a refuse une
+    // de ses graphies.
+    const communs = new Set(g.communs.value.map((c: any) => gpDe(c.prenom)))
+    return parSon(tous.value.filter(v => separe(v) && !communs.has(gpDe(v.prenom) ?? -1)))
+  })
+  const separe = (v: Verdict) => {
     if (v.mien === null) return false
     if (g.vetos.value.has(v.prenom)) return false
     // L'avis d'un observateur s'affiche mais ne fait pas un desaccord : son
@@ -73,7 +88,7 @@ export function useVerdicts() {
     if (decisifs.length < nbMembres.value - 1) return false
     const toutes = [v.mien, ...decisifs.map(a => a.valeur)]
     return toutes.includes(2) && toutes.includes(0)
-  }))
+  }
 
   return { parPrenom, tous, miens, aRevoir, moiId, nbMembres, observateurs }
 }

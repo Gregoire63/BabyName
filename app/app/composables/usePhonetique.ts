@@ -53,6 +53,43 @@ export function prononciation(nom: string): string {
   return String(nom).split(/[-\s’']+/).filter(Boolean).map(mot).join('-')
 }
 
+/**
+ * LE SON, un cran plus large que la clé : ce qui réunit les cartes de la pile
+ * (pipeline/phonetique.py, `son` — le pourquoi de chaque règle y est). Le
+ * catalogue porte déjà ses groupes ; ici il sert aux prénoms venus d'un autre
+ * pays (usePays), qui n'y sont pas. Même portage, même essai de parité.
+ */
+const MEMES: Record<string, string> = {
+  margot: 'margo', mahaut: 'maho', michael: 'mikael', michaela: 'mikaela',
+  yasin: 'yassin', yasine: 'yassine', hasan: 'hassan', wasim: 'wassim',
+  qasim: 'kassim', kasim: 'kassim', asil: 'assil', melisa: 'melissa',
+  lisandro: 'lissandro', yousef: 'youssef', yousouf: 'youssouf',
+  yusuf: 'yussuf', ezra: 'esra', elza: 'elsa', luiz: 'luis',
+  eliaz: 'elias', thibault: 'thibaut', thibaud: 'thibaut',
+  arnault: 'arnaud', renault: 'renaud'
+}
+const AU_SEPARE = new Set(['saul', 'saule', 'raul', 'esau', 'emmaus'])
+const E_SONORE = new Set(['manone', 'sohane', 'simone', 'romane', 'leone', 'harone', 'ioane', 'iyane',
+  'divine', 'kane', 'shane', 'zane', 'dane', 'lane', 'jane'].map(mot))
+
+function sonMot(m: string): string {
+  let brut = m.toLowerCase().trim().normalize('NFC')
+  let nu = brut.normalize('NFD').replace(/\p{Mn}/gu, '')
+  if (Object.hasOwn(MEMES, nu)) brut = nu = MEMES[nu]!
+  if (!E_SONORE.has(mot(nu)) && /[^aeiouy][iy]e$/.test(brut)) nu = nu.slice(0, -1)
+  if (!AU_SEPARE.has(nu) && !brut.includes('ü')) {
+    nu = nu.replace(/ceau/g, 'sso').replace(/(?<![aeiouy])e?au/g, 'o')
+  }
+  if (!E_SONORE.has(mot(nu)) && /[aeiouyéèêëïîöô](n+|m+)e$/.test(brut)) nu = nu.slice(0, -1)
+  nu = nu.replace(/(?<![cg])e([iy])(?=[dnsm]|ro|l+(?:a[^ah]|[iy]|o))/g, 'a$1')
+  return mot(nu)
+}
+
+/** Le son d'un prénom (voir ci-dessus). */
+export function son(nom: string): string {
+  return String(nom).split(/[-\s’']+/).filter(Boolean).map(sonMot).join('-')
+}
+
 /** Le dernier son d'un mot, et le premier : c'est là que ça se télescope. */
 export function bords(nom: string) {
   const p = prononciation(nom).replace(/-/g, '')

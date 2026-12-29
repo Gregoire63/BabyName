@@ -15,6 +15,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from wikitexte import syntaxe_residuelle
 import francophonie
+from phonetique import regrouper
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data" / "build" / "prenoms_final.csv"
@@ -82,6 +83,15 @@ def main() -> None:
     cles = list(dict.fromkeys(zip(d["prononciation"].fillna(""), d["sexe"])))
     gidx = {k: i for i, k in enumerate(cles)}
 
+    # Les groupes de la PILE, un cran plus larges (phonetique.regrouper) : Sasha
+    # avec Sacha, Charly avec Charlie, Rayane avec Rayan. Dans un champ à part :
+    # les fiches publiques (scripts/seo*.mjs) restent sur `gp`, et rien n'y
+    # bouge. On n'écrit que ce qui change : { rang du prénom: son groupe }.
+    gp = [gidx[k] for k in zip(d["prononciation"].fillna(""), d["sexe"])]
+    tetes = regrouper([{"label": l, "sexe": s, "n": float(n)} for l, s, n in
+                       zip(d["label"], d["sexe"], d["births_recent"].fillna(0))])
+    sons = {str(i): gp[t] for i, t in enumerate(tetes) if gp[t] != gp[i]}
+
     # dictionnaire des origines -> index
     origines = sorted({o for s in d["origines"].fillna("") for o in s.split("|") if o})
     oidx = {o: i for i, o in enumerate(origines)}
@@ -114,7 +124,7 @@ def main() -> None:
     cols = {
         # identite
         "l": d["label"].tolist(),
-        "gp": [gidx[(p, s)] for p, s in zip(d["prononciation"].fillna(""), d["sexe"])],
+        "gp": gp,
         "s": [SEXE.index(x) for x in d["sexe"]],
         "u": [round(float(x), 2) for x in d["unisexe_ratio"].fillna(0)],
         # frequence
@@ -192,6 +202,8 @@ def main() -> None:
         # Sous ce nombre de naissances en trois ans, pas de tendance chiffree.
         "seuil_tendance": SEUIL_TENDANCE,
         "barres_annees": list(BARRES),
+        # Les groupes de la pile, là où ils diffèrent de `gp` (voir plus haut).
+        "sons": sons,
         "cols": cols,
     }
 
@@ -215,6 +227,7 @@ def main() -> None:
           f"{len(origines)} origines, {avec_serie:,} courbes, {avec_barres:,} en barres")
     print(f"  {groupes:,} groupes de prononciation "
           f"({len(d)-groupes:,} cartes en moins, -{(1-groupes/len(d))*100:.0f} %)")
+    print(f"  {len({sons.get(str(i), g) for i, g in enumerate(gp)}):,} groupes dans la pile")
     print(f"  {sens:,} avec un sens, dont {sur:,} en confiance haute")
     print(f"  hors France : {sum(hf):,} prénoms donnés seulement au Québec, en Belgique ou en Suisse")
     print(f"  francophonie : Québec {fx_nb['qc']:,}, Belgique {fx_nb['be']:,}, Suisse {fx_nb['ch']:,}")

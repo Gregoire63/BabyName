@@ -81,18 +81,15 @@ let clesCatalogue: Promise<Map<string, Prenom>> | null = null
 
 /**
  * Le prénom du catalogue qui se dit comme `cle`, le plus donné de son groupe
- * (le catalogue est trié par naissances). Une clé par groupe de prononciation
- * suffit : toutes ses graphies la partagent (essai-ajout le vérifie sur les
- * 19 608). Calculé une fois pour la page, par tranches.
+ * (le catalogue est trié par naissances). La clé de chaque prénom : un groupe
+ * de la pile en réunit plusieurs (Charlie, Charly). Calculé une fois pour la
+ * page, par tranches.
  */
 async function jumeauCatalogue(catalogue: Prenom[], cle: string): Promise<Prenom | null> {
   clesCatalogue ??= (async () => {
     const m = new Map<string, Prenom>()
-    const vus = new Set<number>()
     let n = 0
     for (const p of catalogue) {
-      if (vus.has(p.gp)) continue
-      vus.add(p.gp)
       const k = prononciation(p.l)
       if (!m.has(k)) m.set(k, p)
       if (++n % 1500 === 0) await souffler()

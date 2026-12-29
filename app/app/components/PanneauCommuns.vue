@@ -243,7 +243,7 @@ async function enregistrer(l: any[]) {
   for (const c of l) c.nouveau = false
   try {
     await $fetch(`/api/groupes/${g.gid}/ordre-communs`,
-      { method: 'PUT', body: { prenoms: l.map((c: any) => c.prenom) } })
+      { method: 'PUT', body: { prenoms: l.flatMap((c: any) => [c.prenom, ...(c.memes ?? []).map((m: any) => m.prenom)]) } })
   } catch {
     erreurOrdre.value = t('PanneauCommuns.erreurOrdre')
     await g.rechargerCommuns()
@@ -305,6 +305,8 @@ onUnmounted(() => { cancelAnimationFrame(auto); clearTimeout(minuteurClavier) })
             <h2>
               <button type="button" class="deplier" :aria-expanded="ouvert === c.prenom"
                       @click="ouvrir(c.prenom)">{{ c.prenom }}</button>
+              <span v-if="c.memes?.length" class="mini doux graphies"
+                    :title="c.memes.map((m: any) => m.prenom).join(', ')">{{ $t('PanneauMesChoix.graphies', { n: c.memes.length }) }}</span>
             </h2>
             <p class="voix">
               <span v-if="toutOui(c)" class="v tous">
@@ -402,6 +404,7 @@ onUnmounted(() => { cancelAnimationFrame(auto); clearTimeout(minuteurClavier) })
 .titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 4px 10px; }
 .titre h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.graphies { font-weight: 500; margin-left: 6px; }
 .voix { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
   gap: 5px; }
 .v { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px;

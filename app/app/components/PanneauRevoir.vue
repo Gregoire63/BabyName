@@ -182,6 +182,7 @@ async function changer(prenom: string, valeur: 0 | 1 | 2,
         <article v-for="v in gr.liste" :key="v.prenom" class="carte desaccord">
           <div class="ligne" style="gap:10px">
             <button class="nom" @click="g.ouvrirFiche(v.prenom)">{{ v.prenom }}</button>
+            <span v-if="v.graphies?.length" class="mini doux" :title="v.graphies.join(', ')">{{ $t('PanneauMesChoix.graphies', { n: v.graphies.length }) }}</span>
             <BoutonsVerdict :valeur="v.mien" :nom="v.prenom" :occupe="occupe === v.prenom"
                             @choisir="changer(v.prenom, $event, v.autres)" />
           </div>

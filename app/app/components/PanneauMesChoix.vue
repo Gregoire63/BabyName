@@ -100,6 +100,7 @@ async function remettre(prenoms: string[]) {
             <Etincelles v-if="g.favoris.value.has(p.prenom)" :taille="12"
                         couleur="var(--peche)" une />
           </button>
+          <span v-if="p.graphies?.length" class="mini doux" :title="p.graphies.join(', ')">{{ $t('PanneauMesChoix.graphies', { n: p.graphies.length }) }}</span>
           <!-- Un oui qui n'aboutira pas : sans ce mot, on cherchait pourquoi
                il avait quitté les accords. -->
           <span v-if="g.parDejaPris.value.has(p.prenom)" class="puce pris"

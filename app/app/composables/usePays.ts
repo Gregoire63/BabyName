@@ -1,3 +1,4 @@
+import { son } from '~/composables/usePhonetique'
 import { chargerJson, sansAccent, seuilDeTendance, type ChiffreFx, type Prenom } from '~/composables/useCatalogue'
 import { t, locale } from '~/composables/useLangue'
 import { nomPays } from '~/utils/nomPays'
@@ -83,7 +84,37 @@ export async function chargerPays(catalogue: Prenom[], codes: readonly string[])
     }
     return pr
   }))
+  if (crees.size) rattacherAuxSons(catalogue)
   return crees.size ? [...catalogue, ...crees.values()] : catalogue
+}
+
+/**
+ * Un prénom venu d'un autre pays rejoint le groupe de son son : sans cela
+ * chacun avait le sien, et « Sasja » ou « Raphaël » écrit autrement revenait
+ * derrière celui du catalogue. Même sexe, ou l'un des deux mixte — comme le
+ * catalogue (pipeline/phonetique.py, regrouper). Le premier trouvé est le plus
+ * donné. Une fois par prénom : son groupe ne change plus.
+ */
+let gpParSon: Map<string, number> | null = null
+const rattaches = new Set<string>()
+function rattacherAuxSons(catalogue: Prenom[]) {
+  const neufs = [...crees.values()].filter(p => !rattaches.has(p.l))
+  if (!neufs.length) return
+  if (!gpParSon) {
+    gpParSon = new Map()
+    for (const p of catalogue) {
+      const cle = `${son(p.l)}|${p.sexe}`
+      if (!gpParSon.has(cle)) gpParSon.set(cle, p.gp)
+    }
+  }
+  for (const p of neufs) {
+    rattaches.add(p.l)
+    const s = son(p.l)
+    const gp = (p.sexe === 'fm' ? ['fm', 'm', 'f'] : [p.sexe, 'fm'])
+      .map(x => gpParSon!.get(`${s}|${x}`)).find(x => x !== undefined)
+    if (gp !== undefined) p.gp = gp
+    else gpParSon.set(`${s}|${p.sexe}`, p.gp)
+  }
 }
 
 /**
