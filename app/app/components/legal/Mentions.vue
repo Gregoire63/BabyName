@@ -55,6 +55,14 @@ const e = EDITEUR
       sous la même licence CC BY-SA 4.0.
     </li>
     <li>
+      <strong>Jours de fête</strong> : relevés sur les pages des jours de
+      <a href="https://fr.wikipedia.org/" rel="noopener">Wikipédia</a>
+      (contributeurs de Wikipédia, licence
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener">CC BY-SA 4.0</a>),
+      et sur la page de chaque prénom quand elle en a une. Un prénom fêté
+      plusieurs jours sans qu'un seul ne l'emporte n'en affiche aucun.
+    </li>
+    <li>
       <strong>Police de caractères</strong> : Nunito, par Vernon Adams et contributeurs,
       sous <a href="https://openfontlicense.org/" rel="noopener">SIL Open Font License 1.1</a>,
       servie par babyNamed lui-même.

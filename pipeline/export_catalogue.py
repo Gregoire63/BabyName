@@ -34,6 +34,8 @@ SEUIL_PIC = 60
 # barres -- les vrais chiffres (arrondis a 5), pas une courbe en dents de scie.
 BARRES = (2011, 2025)
 OUT = ROOT / "app" / "public" / "data" / "catalogue.json"
+# Jours de fête (pipeline/fetes.py, d'après les pages des jours de Wikipédia)
+FETES = ROOT / "data" / "raw" / "fetes.json"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 SEXE = ["f", "m", "fm"]
@@ -70,6 +72,22 @@ def series_par_prenom() -> tuple[dict[str, list[float]], dict[str, dict[int, int
         nom: [round(par.get(a, 0) / total[a] * 10_000, 1) if total[a] else 0.0 for a in annees]
         for nom, par in brut.items()
     }, brut
+
+
+def fetes_par_prenom(labels: list[str], gp: list[int]) -> list[int]:
+    """Le jour de fête de chaque prénom, en mois*100 + jour (315 : 15 mars),
+    0 s'il n'en a pas. Une graphie sans jour prend celui de son groupe de
+    prononciation (même son, même sexe : Loïse avec Louise), si le groupe
+    n'en connaît qu'un ; s'il en connaît deux, aucun."""
+    if not FETES.exists():
+        return [0] * len(labels)
+    f = json.loads(FETES.read_text(encoding="utf-8"))
+    fe = [f[l][1] * 100 + f[l][0] if l in f else 0 for l in labels]
+    par: dict[int, set[int]] = {}
+    for i, g in enumerate(gp):
+        if fe[i]:
+            par.setdefault(g, set()).add(fe[i])
+    return [fe[i] or (min(par[g]) if len(par.get(g, ())) == 1 else 0) for i, g in enumerate(gp)]
 
 
 def main() -> None:
@@ -164,6 +182,7 @@ def main() -> None:
     # Ailleurs en francophonie : Québec, Belgique, Suisse (pipeline/francophonie.py).
     # null, ou [qc, be, ch] -- chacun 0 ou [naissances 3 ans, rang, tendance %/an].
     cols["fx"], fx_sources, fx_nb = francophonie.stats(cols["l"], d["sexe"].tolist())
+    cols["fe"] = fetes_par_prenom(cols["l"], gp)
 
     # Dernier filet : aucun reste de wikitexte ne part dans l'app (Masha
     # affichait « {{transliterator »). La fusion les ecarte deja ; si l'un
@@ -195,6 +214,7 @@ def main() -> None:
             "nb": "naissances_par_an_div5",
             "fx": "francophonie_qc_be_ch",
             "hf": "hors_france",
+            "fe": "fete_mois_jour",
         },
         # Ce qui fonde chaque chiffre « ailleurs » : la fiche l'affiche en badge.
         "fx_sources": fx_sources,
@@ -231,6 +251,7 @@ def main() -> None:
     print(f"  {sens:,} avec un sens, dont {sur:,} en confiance haute")
     print(f"  hors France : {sum(hf):,} prénoms donnés seulement au Québec, en Belgique ou en Suisse")
     print(f"  francophonie : Québec {fx_nb['qc']:,}, Belgique {fx_nb['be']:,}, Suisse {fx_nb['ch']:,}")
+    print(f"  fêtes : {sum(1 for x in cols['fe'] if x):,} prénoms ont un jour de fête")
     print(f"  brut : {len(txt)/1024:.0f} Ko  ({OUT.name})")
     print(f"  gzip : {gz.stat().st_size/1024:.0f} Ko  ({gz.name})  <- deploye")
 

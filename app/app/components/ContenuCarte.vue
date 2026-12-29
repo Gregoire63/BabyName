@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sensDe, citer } from '~/composables/useSens'
-import { anneesBarres, bebesParAn, frequenceLisible, meilleurAilleurs, pourcentAn, sourcesFrancophonie, tendanceFiable, type Prenom } from '~/composables/useCatalogue'
+import { anneesBarres, bebesParAn, frequenceLisible, jourDeFete, meilleurAilleurs, pourcentAn, sourcesFrancophonie, tendanceFiable, type Prenom } from '~/composables/useCatalogue'
 import { useGroupeCourant } from '~/composables/etatGroupe'
 import { tester } from '~/composables/useNomComplet'
 import { resumeTempetes } from '~/utils/tempetes'
@@ -105,6 +105,8 @@ const tendanceSel = computed(() => {
 
 /** Irma, Hugo, Klaus… : une icône, le détail dans la fiche (utils/tempetes). */
 const tempete = computed(() => props.p.tp?.length ? resumeTempetes(props.p.l, props.p.tp) : '')
+/** « fête le 15 mars » : à la suite du sens, ou seul quand il n'y en a pas. */
+const fete = computed(() => props.p.fe ? jourDeFete(props.p.fe, locale.value) : '')
 
 /**
  * « Ça donne quoi avec notre nom ? », sur chaque carte.
@@ -219,8 +221,14 @@ const niveau = computed(() => !essai.value ? ''
         <p v-else-if="jumeau" class="graphies">{{ $t('ContenuCarte.seDitComme', { nom: jumeau.l }) }}</p>
         <p v-if="ajout.mot" class="sens mot">{{ citer(ajout.mot) }}</p>
       </template>
-      <p v-else-if="leSens" class="sens" :class="{ doux: leSens.anglais }">{{ citer(leSens.texte) }}<span
-        v-if="p.m && p.cf !== null && p.cf < 2" class="doute"> · {{ $t('ContenuCarte.sensProbable') }}</span></p>
+      <!-- Le sens, puis le jour de fête sur la même ligne s'il y tient. Hors
+           de .sens : le sens reste seul dans son paragraphe. -->
+      <div v-else-if="leSens || fete" class="ligne-sens">
+        <p v-if="leSens" class="sens" :class="{ doux: leSens.anglais }">{{ citer(leSens.texte) }}<span
+          v-if="p.m && p.cf !== null && p.cf < 2" class="doute"> · {{ $t('ContenuCarte.sensProbable') }}</span></p>
+        <span v-if="fete" class="jour-fete" :class="{ seule: !leSens }"><template v-if="leSens">· {{
+          $t('ContenuCarte.fete', { date: fete }) }}</template><template v-else>{{ $t('ContenuCarte.feteSeule', { date: fete }) }}</template></span>
+      </div>
     </div>
 
     <!-- Une ligne : le nom complet et le verdict, qui passe dessous s'il ne
@@ -410,6 +418,9 @@ const niveau = computed(() => !essai.value ? ''
   text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* Une etymologie discutee ne doit pas se lire comme un fait. */
 .doute { font-style: normal; font-size: .74rem; color: var(--doux); }
+.ligne-sens { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .3em; }
+.jour-fete { font-size: .74rem; color: var(--doux); white-space: nowrap; }
+.jour-fete.seule { font-size: .86rem; white-space: normal; }
 
 .ou ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ou li { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr auto; align-items: center; gap: 8px;

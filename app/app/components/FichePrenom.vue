@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sensDe, citer } from '~/composables/useSens'
-import { anneesBarres, bebesParAn, frequenceLisible, meilleurAilleurs, pourcentAn, tendanceFiable, type Prenom } from '~/composables/useCatalogue'
+import { anneesBarres, bebesParAn, frequenceLisible, jourDeFete, meilleurAilleurs, pourcentAn, tendanceFiable, type Prenom } from '~/composables/useCatalogue'
 import { useGroupeSiPresent } from '~/composables/etatGroupe'
 import { projeter, ecart, CLASSE } from '~/composables/useProjectionClasse'
 import { memeEcriture } from '~/utils/tempetes'
@@ -57,6 +57,8 @@ const classe = computed(() => projeter(props.p, paye.value))
 const manque = computed(() => paye.value ? null : ecart(props.p))
 
 const sexeTexte = computed(() => t(`Sexe.${props.p.sexe}`))
+/** Sous le nom, après le genre : « Fille · fête le 15 mars ». */
+const fete = computed(() => props.p.fe ? jourDeFete(props.p.fe, locale.value) : '')
 /** Un sens, dans la langue de l'app (useSens, `sensDe`) : jamais deux, jamais l'anglais en français. */
 const leSens = computed(() => sensDe(props.p))
 
@@ -166,7 +168,8 @@ const lecture = computed(() => {
             <h2 :id="idNom" class="nom">{{ p.l }}</h2>
             <p class="mini doux" style="margin:4px 0 0">
               <template v-if="ajout">{{ sousTitreAjout }}</template>
-              <template v-else>{{ sexeTexte }}<template v-if="p.hf"> · <span class="ailleurs">{{ $t('FichePrenom.ailleurs') }}</span></template></template>
+              <template v-else>{{ sexeTexte }}<template v-if="p.hf"> · <span class="ailleurs">{{ $t('FichePrenom.ailleurs') }}</span></template><template
+                v-if="fete"> · <span class="jour-fete">{{ $t('FichePrenom.fete', { date: fete }) }}</span></template></template>
             </p>
           </div>
           <button type="button" class="btn btn-0 rond" :aria-label="$t('FichePrenom.fermer')" @click="fermer">
