@@ -24,6 +24,7 @@
  *                    push.etat, push.demander  → { ok, permission, jeton? }
  *                    reglages      ouvre les réglages du téléphone
  *                    vibrer        { genre: 'succes' | 'leger' }
+ *                    avis          demander une note sur le store (composables/useAvis, app 1.2.0)
  *                    quitter       sortir de l'app (Android, réponse à `retour`)
  *                    achat.produit  { produit }           → { ok, prix }     iOS : le prix d'Apple
  *                    achat.acheter  { produit, jeton }    → { ok, etat, transaction? }

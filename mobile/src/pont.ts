@@ -36,6 +36,9 @@ export type MessagePage =
   /** Un fichier à enregistrer ou à envoyer (une page n'y télécharge rien). */
   | { type: 'fichier'; id: string; nom: string; mime: string; texte: string }
   | { type: 'vibrer'; genre: 'succes' | 'leger' }
+  /** Demander une note sur le store : la fenêtre du téléphone, qui décide
+   *  seul de la montrer ou non, et ne dit jamais ce qu'il en a fait. */
+  | { type: 'avis' }
   /** Les réglages du téléphone, pour cette app. */
   | { type: 'reglages' }
   /** Sortir de l'app (Android : la réponse à `retour`, depuis l'accueil). */
@@ -166,6 +169,8 @@ export function lireMessage(brut: string): MessagePage | Accuse | null {
     }
     case 'vibrer':
       return { type: 'vibrer', genre: m.genre === 'succes' ? 'succes' : 'leger' }
+    case 'avis':
+      return { type: 'avis' }
     case 'reglages':
       return { type: 'reglages' }
     case 'quitter':

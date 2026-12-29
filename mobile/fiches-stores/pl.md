@@ -63,10 +63,12 @@ Aplikacja jest dostępna po polsku, angielsku, francusku, niemiecku, niderlandzk
 ciąża,dziewczynka,chłopiec,rodzice,znaczenie,pochodzenie,rzadkie,popularne,lista,noworodek
 ```
 
-## App Store — Nouveautés de la version 1.1 (4000)
+## App Store — Nouveautés de la version 1.2 (4000)
 
 ```
-babyNamed jest teraz dostępny po polsku, angielsku, niemiecku, niderlandzku, szwedzku, norwesku i łotewsku, a także po francusku. Aplikacja używa języka telefonu; możesz go zmienić w zakładce Moje konto.
+• Jedno imię, jedna karta: pisownie, które brzmią tak samo, już nie wracają (Sacha i Sasha, Charlie i Charly).
+• Wspólne imiona pojawiają się szybciej: oceniacie więcej tych samych imion.
+• Gdy skończą się imiona na dziś, aplikacja może przypomnieć o kolejnych następnego ranka.
 ```
 
 ## Google Play — Nom de l’application (30)

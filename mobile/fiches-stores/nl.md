@@ -63,10 +63,12 @@ De app is beschikbaar in het Nederlands, Engels, Frans, Duits, Zweeds, Noors, Po
 voornamen,meisjesnamen,jongensnamen,zwanger,geboorte,ouders,koppel,betekenis,herkomst,zeldzaam,lijst
 ```
 
-## App Store — Nouveautés de la version 1.1 (4000)
+## App Store — Nouveautés de la version 1.2 (4000)
 
 ```
-babyNamed is nu beschikbaar in het Nederlands, Engels, Duits, Zweeds, Noors, Pools en Lets, naast het Frans. De app volgt de taal van je telefoon; je kunt die wijzigen in Mijn account.
+• Eén naam, één kaart: schrijfwijzen die hetzelfde klinken komen niet meer terug (Sacha en Sasha, Charlie en Charly).
+• Sneller een match: u beoordeelt allebei meer dezelfde namen.
+• Zijn uw namen voor vandaag op, dan kan de app u de volgende ochtend een seintje geven.
 ```
 
 ## Google Play — Nom de l’application (30)

@@ -63,10 +63,12 @@ Appen finns på svenska, engelska, franska, tyska, nederländska, norska, polska
 förnamn,flicknamn,pojknamn,gravid,graviditet,föräldrar,betydelse,ursprung,ovanliga,populära,par
 ```
 
-## App Store — Nouveautés de la version 1.1 (4000)
+## App Store — Nouveautés de la version 1.2 (4000)
 
 ```
-babyNamed finns nu på svenska, engelska, tyska, nederländska, norska, polska och lettiska, utöver franska. Appen följer telefonens språk; du kan ändra det under Mitt konto.
+• Ett namn, ett kort: stavningar som låter likadant kommer inte tillbaka (Sacha och Sasha, Charlie och Charly).
+• Matchningarna kommer snabbare: ni bedömer fler av samma namn.
+• När dagens namn är slut kan appen påminna dig nästa morgon.
 ```
 
 ## Google Play — Nom de l’application (30)

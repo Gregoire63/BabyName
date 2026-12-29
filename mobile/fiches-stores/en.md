@@ -5,19 +5,19 @@ British English. App Store Connect: **English (U.K.)**, then copy the same text 
 ## App Store — Nom (30)
 
 ```
-babyNamed – Baby Names
+babyNamed: French Baby Names
 ```
 
 ## App Store — Sous-titre (30)
 
 ```
-Pick a name together, blind
+Match names with your partner
 ```
 
 ## App Store — Texte promotionnel (170)
 
 ```
-Each of you sorts names alone, without seeing the other’s answers; only the ones you both like show up. Names given in France, with how popular they are in your country.
+French baby names, chosen by two. Each of you sorts alone, without seeing the other’s answers; only the names you both like show up.
 ```
 
 ## App Store — Description (4000)
@@ -60,13 +60,15 @@ The app is available in English, French, German, Dutch, Swedish, Norwegian, Poli
 ## App Store — Mots-clés (100)
 
 ```
-boy,girl,pregnancy,newborn,parents,couple,partner,meaning,origin,popular,rare,list,swipe,match
+boy,girl,meaning,origin,couple,swipe,france,quebec,unisex,rare,popular,pregnancy,parents,finder,list
 ```
 
-## App Store — Nouveautés de la version 1.1 (4000)
+## App Store — Nouveautés de la version 1.2 (4000)
 
 ```
-babyNamed is now available in English, German, Dutch, Swedish, Norwegian, Polish and Latvian, as well as French. The app follows your phone’s language; you can change it in My account.
+• One name, one card: spellings that sound the same no longer come back (Sacha and Sasha, Charlie and Charly).
+• Matches come sooner: the app has you both sort more of the same names.
+• When you’ve gone through your names for the day, the app can remind you the next morning.
 ```
 
 ## Google Play — Nom de l’application (30)

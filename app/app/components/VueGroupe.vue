@@ -429,6 +429,12 @@ function feter(prenom: string, avec: string[], revoir = true) {
   fete.value = { prenom, avec, revoir }
 }
 
+/** « Continuer à trier » : c'est là, l'accord fêté, qu'une note se demande. */
+function finirFete() {
+  fete.value = null
+  proposerAvis(communs.value.length)
+}
+
 /** Combien de prénoms passent les filtres en cours — affiché dans le panneau. */
 const nbFiltres = computed(() =>
   catalogue.value.length ? filtrer(catalogue.value, filtres.value).length : 0)
@@ -766,7 +772,7 @@ async function attendrePaiement() {
     <FichePrenom v-if="fiche" :p="fiche" @fermer="fiche = null" />
 
     <EffetMatch v-if="fete" :prenom="fete.prenom" :avec="fete.avec" :revoir="fete.revoir"
-                @fermer="fete = null" @communs="fete = null; allerA('communs')" />
+                @fermer="finirFete" @communs="fete = null; allerA('communs')" />
 
     <FiltresPanneau v-if="filtresOuverts" v-model="filtres" :origines="origines"
                     :nb="nbFiltres" :nb-rares="nbRares" @fermer="fermerFiltres" />

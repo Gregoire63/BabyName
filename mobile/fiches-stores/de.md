@@ -63,10 +63,12 @@ Die App gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Schwedisch
 Vornamen,Mädchen,Junge,Schwangerschaft,Geburt,Eltern,Paar,Bedeutung,Herkunft,selten,beliebt,Liste
 ```
 
-## App Store — Nouveautés de la version 1.1 (4000)
+## App Store — Nouveautés de la version 1.2 (4000)
 
 ```
-babyNamed gibt es jetzt auf Deutsch, Englisch, Niederländisch, Schwedisch, Norwegisch, Polnisch und Lettisch, zusätzlich zu Französisch. Die App folgt der Sprache deines Telefons; ändern kannst du sie unter „Mein Konto“.
+• Ein Name, eine Karte: Schreibweisen, die gleich klingen, kommen nicht mehr zurück (Sacha und Sasha, Charlie und Charly).
+• Gemeinsame Treffer kommen schneller: Sie bewerten beide mehr von denselben Namen.
+• Wenn Ihre Namen für heute durch sind, kann die App Sie am nächsten Morgen erinnern.
 ```
 
 ## Google Play — Nom de l’application (30)

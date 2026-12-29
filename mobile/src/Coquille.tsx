@@ -20,6 +20,7 @@ import { Panne } from './Panne'
 import {
   agentPour, FOND_CLAIR, FOND_SOMBRE, lireMessage, scriptPour, type MessageNatif, type MessagePage
 } from './pont'
+import { demanderAvis } from './avis'
 import { AGENT, EXPO_GO, INSPECTABLE, ORIGINE } from './site'
 
 /**
@@ -394,6 +395,9 @@ export function Coquille() {
         (m.genre === 'succes'
           ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
           : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {})
+        break
+      case 'avis':
+        demanderAvis()
         break
       case 'reglages':
         Linking.openSettings().catch(() => {})

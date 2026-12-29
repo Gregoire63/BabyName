@@ -10,13 +10,15 @@
  * eux, un iPhone qui échoue ne se voit nulle part : le natif ne dit pas
  * pourquoi, et la page n'a rien à montrer.
  *
+ * « avis_demande » : la note sur le store, proposée après un accord (useAvis).
+ *
  * Rien n'est gardé de qui l'envoie : la session sert seulement à ne pas
  * laisser n'importe qui gonfler les chiffres (la limite de débit ne garde
  * qu'une empreinte signée du compte, le temps de sa fenêtre). La plateforme
  * se lit dans l'agent de l'app des stores, pas dans le corps : web sinon.
  */
 const EVENEMENTS = new Set([
-  'offre', 'debloquer',
+  'offre', 'debloquer', 'avis_demande',
   'push_dispo', 'push_indispo', 'push_propose', 'push_geste', 'push_ok', 'push_refus', 'push_echec_natif', 'push_echec_serveur',
 ])
 

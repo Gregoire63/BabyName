@@ -53,6 +53,7 @@ test('fichier : un nom sans chemin, un contenu qui existe', () => {
 test('les verbes sans réponse', () => {
   assert.deepEqual(lire({ type: 'vibrer', genre: 'succes' }), { type: 'vibrer', genre: 'succes' })
   assert.deepEqual(lire({ type: 'vibrer', genre: 'tremblement de terre' }), { type: 'vibrer', genre: 'leger' })
+  assert.deepEqual(lire({ type: 'avis', texte: 'cinq étoiles' }), { type: 'avis' })
   assert.deepEqual(lire({ type: 'reglages' }), { type: 'reglages' })
   assert.deepEqual(lire({ type: 'quitter' }), { type: 'quitter' })
 })
