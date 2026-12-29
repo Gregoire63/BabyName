@@ -67,8 +67,8 @@ Vornamen,Mädchen,Junge,Schwangerschaft,Geburt,Eltern,Paar,Bedeutung,Herkunft,se
 
 ```
 • Ein Name, eine Karte: Schreibweisen, die gleich klingen, kommen nicht mehr zurück (Sacha und Sasha, Charlie und Charly).
-• Gemeinsame Treffer kommen schneller: Sie bewerten beide mehr von denselben Namen.
-• Wenn Ihre Namen für heute durch sind, kann die App Sie am nächsten Morgen erinnern.
+• Gemeinsame Matches kommen schneller: Ihr bewertet beide mehr von denselben Namen.
+• Wenn deine Namen für heute durch sind, kann die App dich am nächsten Morgen erinnern.
 ```
 
 ## Google Play — Nom de l’application (30)

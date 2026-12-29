@@ -67,8 +67,8 @@ voornamen,meisjesnamen,jongensnamen,zwanger,geboorte,ouders,koppel,betekenis,her
 
 ```
 • Eén naam, één kaart: schrijfwijzen die hetzelfde klinken komen niet meer terug (Sacha en Sasha, Charlie en Charly).
-• Sneller een match: u beoordeelt allebei meer dezelfde namen.
-• Zijn uw namen voor vandaag op, dan kan de app u de volgende ochtend een seintje geven.
+• Sneller een match: jullie beoordelen allebei meer dezelfde namen.
+• Zijn je namen voor vandaag op, dan kan de app je de volgende ochtend een seintje geven.
 ```
 
 ## Google Play — Nom de l’application (30)
