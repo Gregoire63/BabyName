@@ -957,6 +957,9 @@ async function voter(valeur: 0 | 1 | 2) {
   // Le bandeau, lui, compte les observateurs : « Mamie aussi », c'est
   // exactement ce qu'on est venu chercher en l'invitant. Ils n'ont pas voix
   // au chapitre, ils ont voix.
+  // Seulement après MON oui : après un non ou un neutre, « Alice aussi »
+  // dirait ce qu'Alice a voté (et à tort, « aussi »). Le vote reste aveugle.
+  if (valeur !== 2) return
   const daccord = visibles.filter((v: any) => v.valeur === 2)
   if (!daccord.length) return
   retour.value = { prenom: p.l, qui: daccord.map((v: any) => v.pseudo) }
