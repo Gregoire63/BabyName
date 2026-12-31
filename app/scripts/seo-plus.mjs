@@ -521,7 +521,8 @@ const CARTE_STYLE = `.carte-app{--c0:#ecbbb6;--c1:#9cc5e0;--c2:#f1d58a;--c3:#b9d
 .c-d{stroke-width:.7}.c-r{stroke-width:1.8}
 .c-prof .c-r{fill-opacity:0;pointer-events:none;stroke-width:2.6}
 .c-z:hover,.c-z:focus-visible{filter:brightness(1.07) saturate(1.15)}
-.c-trait{fill:none;stroke:var(--texte);stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none;animation:c-trait .5s ease-out}
+.c-trait{fill:none;stroke:var(--texte);stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.c-trait{animation:c-trait .5s ease-out}}
 @keyframes c-trait{from{stroke-opacity:0;stroke-width:8}}
 .c-hors{opacity:.32}
 .c-e{fill:var(--texte);font-weight:800;line-height:1.2;paint-order:stroke;stroke:var(--fond);stroke-linejoin:round;pointer-events:none}

@@ -82,6 +82,9 @@ const stripe = createServer(async (req, res) => {
 await new Promise(r => stripe.listen(3199, '127.0.0.1', r))
 
 // -------------------------------------------------------------- outillage --
+/** Les gestes qu'offre le mur du quota, hors ses propres coups de cœur (qui
+ *  ouvrent leur fiche) : il ne reste que « Me prévenir demain matin ». */
+const gestesDuMur = page => page.locator('.vide a, .vide button:not(.puce)').allInnerTexts()
 const nav = await lancer()
 const api = (page, chemin, init) => page.evaluate(async ([c, i]) => {
   const r = await fetch(c, i ? { ...i, headers: { 'content-type': 'application/json' } } : undefined)
@@ -422,8 +425,8 @@ await android.page.waitForSelector('.fete', { state: 'detached', timeout: 8000 }
     `le mur du quota tombe aussi dans l’app, après ${n} swipes, et dit que demain ça repart`)
   dit(mur.split(PHRASE_ANDROID).length === 2 && !ceQuiVend(mur, 'android'),
     `app Android : le mur dit OÙ cela se débloque, d’une phrase, et rien d’autre (${ceQuiVend(mur, 'android') ?? 'rien'})`)
-  dit(await android.page.locator('.vide a, .vide button').count() === 0,
-    'app Android : cette phrase n’est ni un lien ni un bouton')
+  dit((await gestesDuMur(android.page)).every(t => /prévenir/i.test(t)),
+    'app Android : cette phrase n’est ni un lien ni un bouton (le seul geste du mur : être prévenu demain)')
   await android.page.waitForTimeout(900)
   dit(await android.page.locator(FEUILLE).count() === 0, 'app : bloqué devant le mur, aucune feuille d’offre ne s’ouvre')
 }
@@ -536,7 +539,7 @@ await ficheEtFete(ios, 'Jeanne', 'ios')
   await jusquAuMur(ios.page)
   const mur = (await ios.page.locator('.vide').innerText()).replace(/\s+/g, ' ')
   dit(/C’est tout pour aujourd’hui/.test(mur) && !ceQuiVend(mur, 'ios') && !/babynamed\.fr|site/i.test(mur)
-      && await ios.page.locator('.vide a, .vide button').count() === 0,
+      && (await gestesDuMur(ios.page)).every(t => /prévenir/i.test(t)),
     `app iOS : le mur ne dit rien d’un achat, ni où (${ceQuiVend(mur, 'ios') ?? 'rien'})`)
 }
 await classement(ios, 'ios')

@@ -8,7 +8,8 @@ const DESCRIPTION = 'Choisir le prénom de bébé à deux sans s’influencer : 
 export default defineNuxtConfig({
   compatibilityDate: '2025-09-01',
   ssr: false,                     // le catalogue est statique et embarque : aucun SSR utile
-  devtools: { enabled: true },
+  // Pas pendant les essais : son panneau d'accueil est un role=dialog de plus.
+  devtools: { enabled: !process.env.ESSAI },
   app: {
     // Un seul nom : la direction est portee par [data-sens] sur <html>, pose
     // par app/middleware/glisse.global.ts avant chaque navigation.

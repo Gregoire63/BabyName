@@ -5,8 +5,9 @@
  *     des oui ET des non (un pour deux), rien d'autre — ni valeur, ni nom, ni
  *     instant ; les graphies qui ont suivi n'y sont pas ; un prénom jugé en
  *     sort ; seul dans une liste, ou observatrice : rien ; pas membre : refusé.
- *  2. La pile d'Alice : une carte sur trois vient de Paul, sans que rien ne le
- *     dise. Un oui à l'un de ses oui fait un accord. Jamais deux fois la même.
+ *  2. La pile d'Alice : une carte sur cinq vient de Paul jusqu'aux deux
+ *     premiers matchs, puis une sur douze ; une sur trois, liste débloquée.
+ *     Rien ne le dit. Un oui à l'un de ses oui fait un accord. Jamais deux fois la même.
  *  3. Le premier mur, dans l'app : « On vous prévient demain ? » s'ouvre à la
  *     place de l'offre. Le geste enregistre le téléphone. Une seule fois.
  *  4. Sur le site : pas de rappel, l'offre s'ouvre comme avant.
@@ -24,9 +25,10 @@ await new Promise(r => expo.listen(3196, '127.0.0.1', r))
 
 const cat = JSON.parse(readFileSync(new URL('../public/data/catalogue.json', import.meta.url))).cols
 const nb = new Map(); for (const g of cat.gp) nb.set(g, (nb.get(g) ?? 0) + 1)
+// (Assez loin pour que les goûts d'Alice ne les fassent pas remonter seuls.)
 // Des prénoms seuls de leur son, loin de la tête du catalogue : sans le
 // mélange, Alice ne les verrait pas dans ses premières cartes.
-const loin = cat.l.filter((l, i) => i > 400 && !cat.q[i] && nb.get(cat.gp[i]) === 1 && /^\p{L}+$/u.test(l)).slice(0, 120)
+const loin = cat.l.filter((l, i) => i > 2000 && !cat.q[i] && nb.get(cat.gp[i]) === 1 && /^\p{L}+$/u.test(l)).slice(0, 120)
 const nav = await lancer()
 const api = (page, chemin, corps) => page.evaluate(async ([c, b]) => {
   const r = await fetch(c, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
@@ -70,7 +72,10 @@ await alice.page.goto(`${BASE}/g/${gid}/swipe`, { waitUntil: 'networkidle' })
 const devant = p => p.locator('.carte.fiche:not(.derriere)')
 await devant(alice.page).first().waitFor({ timeout: 30000 })
 const vues = []; let fetes = 0, etiquette = ''
-for (let i = 0; i < 24; i++) {
+async function voir() {
+  // Débloquée, la liste propose une pause toutes les 40 cartes : on continue.
+  const encore = alice.page.locator('.vide button')
+  if (await encore.count()) { await encore.first().click(); await pause(500) }
   await alice.page.waitForFunction(() => document.querySelectorAll('.carte.fiche:not(.derriere)').length === 1)
   const nom = (await devant(alice.page).locator('.nom').first().innerText()).trim()
   vues.push(nom)
@@ -79,9 +84,25 @@ for (let i = 0; i < 24; i++) {
   await pause(oui.includes(nom) ? 900 : 480)
   if (await alice.page.locator('.fete').count()) { fetes++; await alice.page.keyboard.press('Escape'); await pause(700) }
 }
-const dePaul = vues.filter(n => oui.includes(n) || non.includes(n))
+const dePaul = l => l.filter(n => oui.includes(n) || non.includes(n)).length
+// Alice dit oui à chaque oui de Paul : jusqu'à deux matchs, une sur cinq.
+while (fetes < 2 && vues.length < 40) await voir()
+const avant = vues.length, nAvant = dePaul(vues)
+for (let i = 0; i < 26; i++) await voir()
+const nApres = dePaul(vues.slice(avant + 6))
 console.log('   vues :', vues.map(n => oui.includes(n) ? `[${n}+]` : non.includes(n) ? `[${n}-]` : n).join(' '))
-dit(dePaul.length >= 7 && dePaul.length <= 9, `une carte sur trois a déjà été jugée par Paul (${dePaul.length}/24)`)
+dit(fetes >= 2 && Math.abs(nAvant - avant / 5) <= 1, `jusqu’aux deux premiers matchs, une carte sur cinq vient de Paul (${nAvant}/${avant})`)
+dit(nApres >= 1 && nApres <= 2, `ensuite une sur douze : les matchs ne s’épuisent pas d’un coup (${nApres}/20)`)
+// La liste débloquée : une sur trois.
+await api(alice.page, '/api/dev/base', { action: 'debloquer', groupe: gid })
+await alice.page.goto(`${BASE}/g/${gid}/swipe`, { waitUntil: 'networkidle' })
+await alice.page.locator('.carte.fiche, .vide button').first().waitFor({ timeout: 30000 })
+const paye0 = vues.length
+for (let i = 0; i < 15; i++) await voir()
+const nPaye = dePaul(vues.slice(paye0))
+// (ses goûts peuvent en faire remonter un ou deux de plus)
+dit(nPaye >= 4 && nPaye <= 8, `débloquée : une sur trois (${nPaye}/15)`)
+await api(alice.page, '/api/dev/base', { action: 'rebloquer', groupe: gid })
 dit(new Set(vues).size === vues.length, 'jamais deux fois la même carte')
 dit(!/Paul/.test(etiquette), 'rien sur la carte ne dit que Paul l’a jugée')
 const accords = (await api(alice.page, `/api/groupes/${gid}/communs`)).j.map(c => c.prenom).filter(n => oui.includes(n))

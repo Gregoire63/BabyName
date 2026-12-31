@@ -92,7 +92,7 @@ await page.getByRole('button', { name: /Une autre liste|Créer ma liste/ }).clic
 await page.waitForSelector('.feuille-corps.plein', { timeout: 5000 })
 dit(await page.locator('.feuille-corps.plein').count() === 1,
     'créer une liste s’ouvre dans une feuille pleine hauteur')
-dit(await page.locator('.points i').count() === 4, 'les 4 étapes sont indiquées')
+dit(await page.locator('.points i').count() === 5, 'les 5 étapes sont indiquées')
 await page.waitForTimeout(700); await page.screenshot({ path: '/tmp/f3-creer.png' })
 await page.locator('.feuille-x').click(); await page.waitForTimeout(600)
 dit(await page.locator('.feuille-corps').count() === 0, 'l’assistant se referme')
@@ -100,7 +100,10 @@ dit(await page.locator('.feuille-corps').count() === 0, 'l’assistant se referm
 // ---------- 6. dans une liste : la barre apparait --------------------------
 await page.locator('.bento .grande').first().click()
 await page.waitForSelector('.onglets button', { timeout: 15000 })
-const onglets = (await page.locator('.onglets button, .onglets a').allInnerTexts()).map(lisible)
+const onglets = (await page.locator('.onglets button, .onglets a').evaluateAll(l => l.map((e) => {
+  // Sans la phrase des nouveaux accords, dite aux lecteurs d'écran seulement.
+  const c = e.cloneNode(true); c.querySelectorAll('.sr-only, .pastille').forEach(x => x.remove()); return c.textContent
+}))).map(lisible)
 dit(JSON.stringify(onglets) === JSON.stringify(['Accueil', 'Swipe', 'Classement', 'La liste']),
     `barre dans la liste : ${onglets.join(' · ')}`)
 

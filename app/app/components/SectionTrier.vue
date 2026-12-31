@@ -229,16 +229,25 @@ const devant = computed(() => {
 const tete = shallowRef<Prenom[]>([])
 
 /**
- * UNE CARTE SUR TROIS EST UN PRÉNOM QUE L'AUTRE A DÉJÀ JUGÉ, tant qu'il en
+ * DE TEMPS EN TEMPS, UN PRÉNOM QUE L'AUTRE A DÉJÀ JUGÉ, tant qu'il en
  * reste. Sans cela, chacun suit ses propres goûts et les deux piles ne se
  * croisent presque jamais : pas d'accord, faute d'avoir jugé les mêmes.
+ *
+ * Le rythme se règle sur les matchs (oui de tous) déjà faits. Une carte sur
+ * trois pour tout le monde (29/12) épuisait les oui de l'autre dans les
+ * prénoms de départ : tous les matchs d'un coup, puis plus de raison de
+ * revenir. Une sur cinq jusqu'aux deux premiers matchs (un couple qui n'en a
+ * aucun s'en va aussi), puis une sur douze : à peu près une par jour gratuit.
+ * Liste débloquée : une sur trois, on a payé pour avancer.
  *
  * Rien ne le signale, et ce n'est pas forcément un oui (server/utils/votes.ts,
  * melange). Les filtres tiennent : un prénom qu'ils écartent n'y entre pas.
  * Ce que la liste met en tête exprès (enTeteAJuger) garde la priorité.
  */
-const PAS_MELANGE = 3
-let posees = 0
+const PREMIERS_MATCHS = 2
+const pasMelange = computed(() => paye.value ? 3
+  : g.communs.value.filter((c: any) => !c.nb_neutres).length < PREMIERS_MATCHS ? 5 : 12)
+let depuisMele = 0
 function prochainMele(garde: Prenom[]): Prenom | null {
   const sons = new Set(garde.map(p => p.gp))
   for (const nom of g.melange.value) {
@@ -268,12 +277,13 @@ watch(devant, (premieres) => {
     if (garde.length >= TETE) break
     if (vus.has(p.l)) continue
     if (!voulus.has(p.l)) {
-      const mele = posees++ % PAS_MELANGE === PAS_MELANGE - 1 ? prochainMele(garde) : null
+      const mele = ++depuisMele >= pasMelange.value ? prochainMele(garde) : null
       if (mele) {
+        depuisMele = 0
         garde.push(mele); vus.add(mele.l)
         if (garde.length >= TETE) break
         if (vus.has(p.l)) continue
-        posees++
+        depuisMele++
       }
     }
     garde.push(p); vus.add(p.l)

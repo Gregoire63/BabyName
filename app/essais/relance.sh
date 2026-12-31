@@ -26,7 +26,7 @@ pkill -f "@nuxt/cli/dist/dev" 2>/dev/null
 pkill -f "workerd serve" 2>/dev/null
 sleep 3
 rm -rf .data
-(setsid nohup npx nuxt dev --port "$PORT" > /tmp/dev.log 2>&1 &)
+(ESSAI=1 setsid nohup npx nuxt dev --port "$PORT" > /tmp/dev.log 2>&1 &)
 for i in $(seq 1 60); do
   sleep 2
   curl -s -m 8 -o /tmp/s.json "http://127.0.0.1:$PORT/api/sante" 2>/dev/null \

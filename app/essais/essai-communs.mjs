@@ -5,13 +5,16 @@
  * observe) :
  *  - un oui de tout le monde se voit d'abord : « Oui à deux », carte mise en
  *    avant, en tête tant que personne n'a rangé ;
+ *  - deux catégories, titrées et comptées : « Matchs » (oui des deux), puis
+ *    « Potentiels matchs » (un oui, un neutre) ; on range dans chacune, une
+ *    carte ne passe pas de l'une à l'autre ;
  *  - sinon chaque voix a sa pastille : ♥ Paul, ~ vous — lue « Oui : Paul »,
  *    « Neutre : vous » par un lecteur d'écran ;
  *  - on range en tirant la poignée : la carte change de place, l'ordre est
  *    enregistré, le même pour l'autre parent, et il tient au rechargement ;
  *  - au clavier : la poignée, puis haut et bas ; l'écran le dit, le focus
  *    reste sur la carte déplacée ;
- *  - un accord arrivé après le rangement se range à la fin, marqué
+ *  - un accord arrivé après le rangement se range à la fin des matchs, marqué
  *    « nouveau » ;
  *  - l'observatrice voit l'ordre, pas qui des deux a dit neutre, et ne peut
  *    pas ranger — ni à l'écran ni au serveur.
@@ -60,9 +63,20 @@ dit(alma.vu.length === 2 && alma.vu[0] === 'vous' && /^~\s*Alice$/.test(alma.vu[
 dit(await carte(paul.page, 'Alma').evaluate(a => !a.classList.contains('tous')),
   'un oui et un neutre : pas de mise en avant')
 
+const categories = p => p.locator('.categorie h2').allInnerTexts().then(l => l.map(x => x.replace(/\s+/g, ' ').trim()))
+dit((await categories(paul.page)).join(' | ') === 'Matchs 5 | Potentiels matchs 4',
+  `deux catégories : ${(await categories(paul.page)).join(' | ')}`)
+const suite = await paul.page.locator('.liste > *').evaluateAll(l => l.map(e => e.matches('.categorie') ? '#' : e.matches('.tous') ? 'm' : 'p').join(''))
+dit(suite === '#mmmmm#pppp', `chaque carte sous sa catégorie (${suite})`)
+
 // =================== 2. RANGER AU DOIGT =====================================
 {
   const p = paul.page
+  // Alma est déjà la première des potentiels : on l'envoie d'abord au bout.
+  await carte(p, 'Alma').locator('.poignee').focus()
+  await p.keyboard.press('End')
+  await p.waitForTimeout(1200)
+  dit((await noms(p)).at(-1) === 'Alma', 'Fin, sur la poignée : Alma passe dernière')
   const poignee = carte(p, 'Alma').locator('.poignee')
   await poignee.scrollIntoViewIfNeeded()
   const b = await poignee.boundingBox()
@@ -76,14 +90,15 @@ dit(await carte(paul.page, 'Alma').evaluate(a => !a.classList.contains('tous')),
   await p.waitForTimeout(900)
 }
 const apres = await noms(paul.page)
-dit(apres[0] === 'Alma' && apres.length === 9, `tirée par sa poignée, Alma passe en tête : ${apres.slice(0, 4).join(', ')}…`)
-dit((await ordreServeur(paul.page))[0] === 'Alma', 'l’ordre est enregistré')
+dit(apres[5] === 'Alma' && DOUBLES.every((n, i) => apres[i] === n) && apres.length === 9,
+  `tirée tout en haut, Alma s’arrête en tête des potentiels, sans passer dans les matchs : ${apres.slice(4, 7).join(', ')}…`)
+dit((await ordreServeur(paul.page))[5] === 'Alma', 'l’ordre est enregistré')
 await paul.page.reload({ waitUntil: 'networkidle' })
 await paul.page.waitForSelector('article.commun h2', { timeout: 20000 })
-dit((await noms(paul.page))[0] === 'Alma', 'et il tient au rechargement')
+dit((await noms(paul.page))[5] === 'Alma', 'et il tient au rechargement')
 
 const alice = await entrer('Alice')
-dit((await noms(alice.page))[0] === 'Alma', 'Alice voit le même ordre : Alma en tête')
+dit((await noms(alice.page))[5] === 'Alma', 'Alice voit le même ordre : Alma en tête des potentiels')
 dit(/Paul/.test(await voix(alice.page, 'Alma')) && /vous/.test(await voix(alice.page, 'Alma')),
   `et pour elle, Alma dit « ${await voix(alice.page, 'Alma')} »`)
 await alice.ctx.close()
@@ -97,10 +112,10 @@ await alice.ctx.close()
   const l = await noms(p)
   const annonce = (await p.locator('[aria-live="polite"]').allInnerTexts()).join(' ')
   const focus = await p.evaluate(() => document.activeElement?.closest('article')?.querySelector('h2')?.textContent?.trim())
-  dit(l[1] === 'Alma' && /Alma : 2 sur 9/.test(annonce) && focus === 'Alma',
-    `flèche bas sur la poignée : Alma passe 2e, c’est dit (« Alma : 2 sur 9 »), le focus la suit (${focus})`)
+  dit(l[6] === 'Alma' && /Alma : 2 sur 4/.test(annonce) && focus === 'Alma',
+    `flèche bas sur la poignée : Alma passe 2e, c’est dit (« Alma : 2 sur 4 »), le focus la suit (${focus})`)
   await p.waitForTimeout(1200)
-  dit((await ordreServeur(p))[1] === 'Alma', 'et c’est enregistré')
+  dit((await ordreServeur(p))[6] === 'Alma', 'et c’est enregistré')
 }
 
 // =================== 4. UN NOUVEL ACCORD =====================================
@@ -111,13 +126,13 @@ await paul.page.evaluate(() => fetch('/api/groupes/1/vote', { method: 'POST',
 await paul.page.reload({ waitUntil: 'networkidle' })
 await paul.page.waitForSelector('article.commun h2', { timeout: 20000 })
 const avecAdele = await noms(paul.page)
-dit(avecAdele.at(-1) === 'Adèle' && /nouveau/.test(await voix(paul.page, 'Adèle')) && avecAdele[1] === 'Alma',
-  `Adèle, nouvel accord, attend en dernier, marquée « nouveau » (${avecAdele.length} accords)`)
+dit(avecAdele[5] === 'Adèle' && /nouveau/.test(await voix(paul.page, 'Adèle')) && avecAdele[7] === 'Alma',
+  `Adèle, nouvel accord, attend en dernier des matchs, marquée « nouveau » (${avecAdele.length} accords)`)
 
 // =================== 5. L'OBSERVATRICE =====================================
 const mamie = await entrer('Mamie')
 dit(await mamie.page.locator('article.commun .poignee').count() === 0, 'Mamie ne range pas : pas de poignée')
-dit((await noms(mamie.page))[1] === 'Alma' && /1 oui · 1 neutre/.test(await voix(mamie.page, 'Alma'))
+dit((await noms(mamie.page))[7] === 'Alma' && (await categories(mamie.page))[0] === 'Matchs 6' && /1 oui · 1 neutre/.test(await voix(mamie.page, 'Alma'))
     && !/Paul|Alice/.test(await voix(mamie.page, 'Alma')),
   `elle voit l’ordre, et pour Alma « ${await voix(mamie.page, 'Alma')} » : pas lequel des deux a dit neutre`)
 dit(/Oui à deux/.test(await voix(mamie.page, 'Louise')), 'le « oui à deux » se voit aussi chez elle')

@@ -173,7 +173,7 @@ async function changer(prenom: string, valeur: 0 | 1 | 2,
                   :aria-expanded="!replies.has(gr.cle)" :aria-controls="`liste-revoir-${gr.cle}`"
                   @click="basculer(gr.cle, $event)">
             <span class="libelle">{{ gr.titre }}</span>
-            <span class="puce">{{ gr.liste.length }}<span class="sr-only"> {{ pluriel(gr.liste.length, $t('PanneauRevoir.prenom'), $t('PanneauRevoir.prenoms')) }}</span></span>
+            <span class="puce">{{ gr.liste.length }}<span class="sr-only">{{ ' ' + pluriel(gr.liste.length, $t('PanneauRevoir.prenom'), $t('PanneauRevoir.prenoms')) }}</span></span>
             <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </h3>

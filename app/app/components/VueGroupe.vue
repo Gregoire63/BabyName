@@ -739,12 +739,9 @@ async function attendrePaiement() {
       </NuxtLink>
 
       <!-- La pastille des nouveaux accords est un dessin : son sens passe dans
-           le nom accessible, qui commence par le libelle visible (WCAG 2.5.3). -->
+           le nom du bouton, à la suite du libellé visible (WCAG 2.5.3). -->
       <button v-for="(o, i) in ONGLETS" :key="o.id" type="button" :class="{ on: index === i }"
               :aria-current="index === i ? 'page' : undefined"
-              :aria-label="o.id === 'classement' && nouveaux
-                ? $t('VueGroupe.nouveaux', { onglet: nomOnglet(i), n: nouveaux })
-                : undefined"
               @click="glisserVers(i)">
         <span class="picto">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -765,7 +762,7 @@ async function attendrePaiement() {
           </svg>
           <i v-if="o.id === 'classement' && nouveaux" class="pastille" aria-hidden="true">{{ nouveaux }}</i>
         </span>
-        {{ nomOnglet(i) }}
+        {{ nomOnglet(i) }}<span v-if="o.id === 'classement' && nouveaux" class="sr-only">{{ $t('VueGroupe.nouveaux', { onglet: '', n: nouveaux }) }}</span>
       </button>
     </nav>
 
