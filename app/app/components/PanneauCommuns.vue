@@ -6,7 +6,20 @@ const g = useGroupeCourant()
 
 // La liste des communs est chargee avec le reste de la liste : l'onglet en a
 // besoin pour sa pastille avant meme d'etre ouvert. On la lit, on ne la refait pas.
-const communs = computed(() => g.communs.value)
+/**
+ * DEUX CATÉGORIES. Un match : oui de tous les décideurs (ce que la fête
+ * célèbre). Un potentiel match : au moins un oui, aucun non, mais quelqu'un
+ * est resté neutre. Les matchs d'abord ; on range à l'intérieur de chacune,
+ * une carte ne passe pas de l'une à l'autre au doigt : c'est le vote qui le dit.
+ */
+const estMatch = (c: any) => !c.nb_neutres
+const communs = computed<any[]>(() =>
+  [...g.communs.value.filter(estMatch), ...g.communs.value.filter((c: any) => !estMatch(c))])
+const nbMatchs = computed(() => communs.value.filter(estMatch).length)
+/** Première et dernière place de la catégorie où se trouve la carte i. */
+const bornes = (i: number): [number, number] =>
+  i < nbMatchs.value ? [0, nbMatchs.value - 1] : [nbMatchs.value, communs.value.length - 1]
+const taille = (i: number) => { const [a, b] = bornes(i); return b - a + 1 }
 
 const ouvert = ref<string | null>(null)
 const commentaires = ref<any[]>([])
@@ -105,7 +118,8 @@ const qui = (v: any) => v.moi ? t('PanneauCommuns.vous') : v.pseudo
  * défiler la page et s'ouvre comme avant. Près du haut ou du bas de l'écran,
  * la liste défile toute seule sous la carte.
  */
-const peutRanger = computed(() => !jObserve.value && communs.value.length > 1)
+const peutRanger = computed(() => !jObserve.value
+  && (nbMatchs.value > 1 || communs.value.length - nbMatchs.value > 1))
 const liste = ref<HTMLElement>()
 const annonceOrdre = ref('')
 const erreurOrdre = ref('')
@@ -142,7 +156,9 @@ function saisir(e: PointerEvent, i: number) {
   const r = cartes().map(c => c.getBoundingClientRect())
   hauteurs = r.map(x => x.height)
   centres = r.map(x => x.top + x.height / 2)
-  ecart = r.length > 1 ? Math.max(0, r[1]!.top - r[0]!.bottom) : 0
+  // L'écart de la pile, pas celui des deux premières cartes : un titre de
+  // catégorie peut les séparer.
+  ecart = parseFloat(getComputedStyle(liste.value!).rowGap) || 0
   y0 = yDoigt = e.clientY
   defileur = defileurDe(liste.value)
   defile0 = defilement()
@@ -158,9 +174,10 @@ function suivre() {
   // La place change quand le milieu de la carte tenue passe le milieu d'une
   // autre (positions de départ : celles-ci ne bougent pas pendant la saisie).
   const centre = centres[s.i]! + s.dy
+  const [debut, fin] = bornes(s.i)
   let c = s.i
-  while (c + 1 < centres.length && centre > centres[c + 1]!) c++
-  while (c - 1 >= 0 && centre < centres[c - 1]!) c--
+  while (c + 1 <= fin && centre > centres[c + 1]!) c++
+  while (c - 1 >= debut && centre < centres[c - 1]!) c--
   s.cible = c
 }
 function bouger(e: PointerEvent) {
@@ -214,13 +231,13 @@ const pose = ref(false)
 
 /** Haut et bas sur la poignée : une place à la fois. Début et Fin : aux bouts. */
 function auClavier(e: KeyboardEvent, i: number) {
-  const n = communs.value.length
+  const [debut, fin] = bornes(i)
   const j = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1
-    : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null
+    : e.key === 'Home' ? debut : e.key === 'End' ? fin : null
   if (j === null) return
   e.preventDefault()
   e.stopPropagation()
-  if (j < 0 || j >= n || j === i) return
+  if (j < debut || j > fin || j === i) return
   const l = [...communs.value]
   const [x] = l.splice(i, 1)
   l.splice(j, 0, x)
@@ -234,7 +251,7 @@ function auClavier(e: KeyboardEvent, i: number) {
 let minuteurClavier: any = null
 
 function dire(prenom: string, place: number) {
-  annonceOrdre.value = t('PanneauCommuns.place', { prenom, place: place + 1, n: communs.value.length })
+  annonceOrdre.value = t('PanneauCommuns.place', { prenom, place: place - bornes(place)[0] + 1, n: taille(place) })
 }
 
 /** L'ordre entier part au serveur ; s'il n'y arrive pas, on revient à celui
@@ -281,13 +298,19 @@ onUnmounted(() => { cancelAnimationFrame(auto); clearTimeout(minuteurClavier) })
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ annonceOrdre }}</p>
 
     <div ref="liste" class="liste" :class="{ tient: saisie, pose }">
-      <article v-for="(c, i) in communs" :key="c.prenom" class="carte commun"
+      <template v-for="(c, i) in communs" :key="c.prenom">
+      <div v-if="i === 0 || i === nbMatchs" class="categorie">
+        <h2>{{ $t(i < nbMatchs ? 'PanneauCommuns.matchs' : 'PanneauCommuns.potentiels') }}
+          <span class="nb-cat">{{ taille(i) }}</span></h2>
+        <p v-if="i >= nbMatchs" class="mini doux">{{ $t('PanneauCommuns.potentielsAide') }}</p>
+      </div>
+      <article class="carte commun"
                :class="{ tous: toutOui(c), tenue: saisie?.i === i }" :style="styleDe(i)">
         <!-- Le bouton porte le prenom et s'etend sur tout l'en-tete (::after) :
              au doigt rien ne change, au clavier l'en-tete devient atteignable. -->
         <div class="ligne entete">
-          <button v-if="peutRanger" type="button" class="poignee"
-                  :aria-label="$t('PanneauCommuns.deplacer', { prenom: c.prenom, place: i + 1, n: communs.length })"
+          <button v-if="peutRanger && taille(i) > 1" type="button" class="poignee"
+                  :aria-label="$t('PanneauCommuns.deplacer', { prenom: c.prenom, place: i - bornes(i)[0] + 1, n: taille(i) })"
                   aria-describedby="aide-ordre"
                   @pointerdown="saisir($event, i)" @pointermove="bouger"
                   @pointerup="lacher" @pointercancel="lacher" @keydown="auClavier($event, i)">
@@ -367,6 +390,7 @@ onUnmounted(() => { cancelAnimationFrame(auto); clearTimeout(minuteurClavier) })
           </div>
         </div>
       </article>
+      </template>
     </div>
     <FeuilleEcarter v-if="ecarterPour" :prenom="ecarterPour" @fermer="ecarterPour = null" />
   </div>
@@ -374,6 +398,11 @@ onUnmounted(() => { cancelAnimationFrame(auto); clearTimeout(minuteurClavier) })
 
 <style scoped>
 .liste { display: flex; flex-direction: column; gap: 14px; }
+.categorie h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.categorie p { margin: 2px 0 0; }
+.categorie:not(:first-child) { margin-top: 10px; }
+.nb-cat { font-size: .78rem; font-weight: 700; padding: 1px 9px; border-radius: var(--pastille);
+  border: 1px solid var(--trait); background: var(--carte); color: var(--doux); }
 .liste.tient { user-select: none; -webkit-user-select: none; }
 .liste.pose > .commun { transition: none; }
 .commun { padding: 14px 16px; position: relative; transition: transform .18s ease, box-shadow .18s; }

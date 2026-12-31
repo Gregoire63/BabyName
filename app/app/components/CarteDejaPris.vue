@@ -192,7 +192,7 @@ async function retirer(d: { prenom: string; mien: boolean }) {
         <button v-if="!jObserve" class="btn btn-0 mini" :class="{ doux: aConfirmer !== d.prenom }"
                 :disabled="retrait === d.prenom"
                 :aria-label="aConfirmer === d.prenom ? $t('CarteDejaPris.confirmerAria', { nom: d.prenom })
-                  : $t('CarteDejaPris.remettreAria', { nom: d.prenom })"
+                  : `${$t('CarteDejaPris.retirer')} : ` + $t('CarteDejaPris.remettreAria', { nom: d.prenom })"
                 @click="retirer(d)">
           {{ retrait === d.prenom ? '…' : aConfirmer === d.prenom ? $t('CarteDejaPris.confirmer') : $t('CarteDejaPris.retirer') }}
         </button>

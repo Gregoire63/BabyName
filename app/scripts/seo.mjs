@@ -548,9 +548,9 @@ nav.rubriques a[aria-current="page"]{color:var(--texte);border-bottom-color:var(
    le centre du cercle est au-dessus de l'ecran pour que le bord couvre le haut). View Transitions entre documents,
    sans effet sur les navigateurs qui ne les connaissent pas. */
 @view-transition{navigation:auto}
-::view-transition-group(root){animation-duration:.65s}
+@media (prefers-reduced-motion:no-preference){::view-transition-group(root){animation-duration:.65s}
 ::view-transition-old(root){animation:.65s ease-in both vt-sort}
-::view-transition-new(root){animation:.65s cubic-bezier(.4,0,.2,1) both vt-entre}
+::view-transition-new(root){animation:.65s cubic-bezier(.4,0,.2,1) both vt-entre}}
 @keyframes vt-sort{to{filter:brightness(.88)}}
 @keyframes vt-entre{from{clip-path:circle(0% at 105% -15%)}to{clip-path:circle(165% at 105% -15%)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

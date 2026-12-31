@@ -2,6 +2,9 @@ import type { Textes } from '../composables/useLangue'
 
 export default {
   fr: {
+    matchs: 'Matchs',
+    potentiels: 'Potentiels matchs',
+    potentielsAide: 'Au moins un oui, aucun non, mais quelqu’un est resté neutre. À vous d’en parler.',
     nbCommentaires: (p) => `${p.n} commentaire${Number(p.n) > 1 ? 's' : ''}`,
     vous: 'vous',
     et: 'et',
@@ -35,6 +38,9 @@ export default {
     veto: 'Veto'
   },
   en: {
+    matchs: 'Matches',
+    potentiels: 'Potential matches',
+    potentielsAide: 'At least one yes, no one said no, but someone stayed neutral. Worth a chat.',
     nbCommentaires: (p) => `${p.n} ${p.n === 1 ? 'comment' : 'comments'}`,
     vous: 'you',
     et: 'and',

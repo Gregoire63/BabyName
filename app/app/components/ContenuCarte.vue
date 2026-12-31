@@ -202,7 +202,6 @@ const niveau = computed(() => !essai.value ? ''
            chiffres, une graphie par onglet — et dit que le vote les emporte
            toutes. -->
       <button v-if="p.variantes?.length" type="button" class="graphies"
-              :aria-label="$t('ContenuCarte.graphiesAria', { liste: p.variantes.join(', ') })"
               @click.stop="emit('graphies')">
         <span class="lesquelles">{{ $t('ContenuCarte.aussiEcrit', { liste: p.variantes.slice(0, 3).join(', ') })
           }}<template v-if="p.variantes.length > 3"> +{{ p.variantes.length - 3 }}</template></span>
@@ -213,7 +212,6 @@ const niveau = computed(() => !essai.value ? ''
            d'un sens qu'on ne connaît pas. -->
       <template v-if="ajout">
         <button v-if="jumeau?.p" type="button" class="graphies"
-                :aria-label="$t('ContenuCarte.seDitCommeAria', { nom: jumeau.l })"
                 @click.stop="g.ouvrirFiche(jumeau.l)">
           <span class="lesquelles">{{ $t('ContenuCarte.seDitComme', { nom: jumeau.l }) }}</span>
           <span class="voir">{{ $t('ContenuCarte.voir') }}</span>

@@ -10,7 +10,7 @@
  *  3. La carte : « Veto » ouvre une feuille où RIEN n'est coché ; « Déjà
  *     pris » avec une note, la carte part, ses graphies ne prennent pas sa
  *     place, et la liste la montre.
- *  4. Autre raison : Chloé (six autres graphies) coûte UN veto, aucune
+ *  4. Autre raison : Chloé (sept autres graphies) coûte UN veto, aucune
  *     graphie ne revient en carte, Mes choix la montre avec ses graphies.
  *  5. Au bout des vetos, la feuille le dit et propose « déjà
  *     pris » ; le serveur refuse le suivant.
@@ -159,7 +159,7 @@ const avant = (await api(page, '/api/groupes/1')).json.mes_vetos.length
 await page.locator('.carte.fiche:not(.derriere) .bas .rouge').click()
 await feuille.waitFor({ timeout: 6000 })
 const graphiesTxt = (await feuille.innerText()).replace(/\s+/g, ' ')
-dit(/Avec ses graphies : Cloé, Chloe, Khloé et 3 autres/.test(graphiesTxt),
+dit(/Avec ses graphies : Cloé, Chloe, Khloé et 4 autres/.test(graphiesTxt),
   'la feuille annonce les graphies emportées')
 await feuille.getByText('Autre raison', { exact: true }).click()
 dit(new RegExp(`Il vous en reste ${5 - avant} sur 5`).test((await feuille.innerText()).replace(/\s+/g, ' ')),
@@ -171,8 +171,8 @@ await feuille.locator('.feuille-pied .rouge-plein').click()
 await page.waitForTimeout(1600)
 const etat4 = (await api(page, '/api/groupes/1')).json
 const chloe = etat4.mes_vetos.find(v => v.prenom === 'Chloé')
-dit(!!chloe && chloe.variantes.length === 6 && chloe.motif === 'mon ex',
-  `Chloé et ses 6 graphies : ${JSON.stringify(chloe)}`)
+dit(!!chloe && chloe.variantes.length === 7 && chloe.motif === 'mon ex',
+  `Chloé et ses 7 graphies : ${JSON.stringify(chloe)}`)
 dit(etat4.mes_vetos.length === avant + 1, 'et UN seul veto de plus')
 const GROUPE_CHLOE = ['Chloé', 'Cloé', 'Chloe', 'Khloé', 'Chloë', 'Kloé', 'Cloée']
 const apres = (await devant.innerText()).trim()
@@ -202,7 +202,7 @@ await cl.locator('.groupe .entete').filter({ has: page.locator('strong', { hasTe
 await page.waitForTimeout(400)
 const bloc = cl.locator('.groupe').filter({ has: page.locator('.entete strong', { hasText: /^Veto$/ }) })
 const txtBloc = (await bloc.innerText()).replace(/\s+/g, ' ')
-dit(/Chloé \+ 6 graphies mon ex/.test(txtBloc), 'Mes choix : « Chloé + 6 graphies », avec le motif')
+dit(/Chloé \+ 7 graphies mon ex/.test(txtBloc), 'Mes choix : « Chloé + 7 graphies », avec le motif')
 dit(await bloc.getByRole('button', { name: /Déjà pris dans la liste/ }).count() === 1,
   'et un chemin vers les « déjà pris »')
 

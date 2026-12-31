@@ -103,7 +103,7 @@ const note = (pays: Pays) => {
         <div class="tete">
           <b class="nom"><Drapeau :code="pays.code" />{{ nom(pays) }}</b>
           <a class="badge" :href="pays.url" target="_blank" rel="noopener" :title="titre(pays)"
-             :aria-label="$t('DansLeMonde.source', { titre: titre(pays) })">{{ court(pays) }} · {{ pays.annees[0] }}-{{ String(pays.annees[1]).slice(2) }}</a>
+             :aria-label="`${court(pays)} · ${pays.annees[0]}-${String(pays.annees[1]).slice(2)}. ${$t('DansLeMonde.source', { titre: titre(pays) })}`">{{ court(pays) }} · {{ pays.annees[0] }}-{{ String(pays.annees[1]).slice(2) }}</a>
         </div>
         <p class="valeur">
           <span v-if="rang(pays, v!.rang)" class="fort">{{ rang(pays, v!.rang) }}</span>

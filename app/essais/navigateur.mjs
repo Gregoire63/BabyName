@@ -338,7 +338,7 @@ export async function entrerComme(page, pseudo) {
 
 /**
  * La fête d'un accord, si elle vient de s'ouvrir : « Continuer à trier ».
- * Depuis le 29/12, une carte sur trois est un prénom que l'autre parent a
+ * Depuis le 29/12, une carte de temps en temps est un prénom que l'autre parent a
  * déjà jugé (pile mêlée) : un oui de Paul tombe vite sur un oui d'Alice, et
  * la fête rend la pile inerte tant qu'on ne l'a pas fermée. Les essais qui
  * trient sans parler des accords la referment comme le ferait quelqu'un.

@@ -6,7 +6,6 @@ export default {
     dit0: 'Vous aviez dit non', dit1: 'Vous aviez dit neutre', dit2: 'Vous aviez dit oui',
     tempeteAria: '{tempete}. En savoir plus',
     favoris: 'Favoris', dansFavoris: 'Dans les favoris',
-    graphiesAria: 'Aussi écrit {liste} : voir les chiffres de chaque graphie',
     aussiEcrit: 'aussi écrit {liste}',
     voirPlus: 'Voir plus',
     sensProbable: 'sens probable',
@@ -34,7 +33,7 @@ export default {
     vetoAria: 'Veto sur {nom}', veto: 'Veto',
     // Un prénom ajouté par la liste (useAjouts)
     ajouteParVous: 'ajouté par vous', ajoutePar: 'ajouté par {nom}', ajoute: 'ajouté',
-    seDitComme: 'se dit comme {nom}', seDitCommeAria: 'Se dit comme {nom} : voir sa fiche', voir: 'Voir',
+    seDitComme: 'se dit comme {nom}', voir: 'Voir',
     bebesDepuis: 'bébés depuis {an}', leDernier: 'le dernier', enAn: 'en {an}',
     jumeauNaissances: '{nom}, des naissances', jumeauParAn: '{nom}, par an',
     jumeauDepuis: '{nom}, depuis {an}', jumeauDernier: '{nom}, le dernier',
@@ -51,7 +50,6 @@ export default {
     dit0: 'You said no', dit1: 'You said neutral', dit2: 'You said yes',
     tempeteAria: '{tempete}. Learn more',
     favoris: 'Favourites', dansFavoris: 'In favourites',
-    graphiesAria: 'Also spelt {liste}: see the figures for each spelling',
     aussiEcrit: 'also spelt {liste}',
     voirPlus: 'See more',
     sensProbable: 'probable meaning',
@@ -79,7 +77,7 @@ export default {
     vetoAria: 'Veto {nom}', veto: 'Veto',
     // A name added by the list (useAjouts)
     ajouteParVous: 'added by you', ajoutePar: 'added by {nom}', ajoute: 'added',
-    seDitComme: 'sounds like {nom}', seDitCommeAria: 'Sounds like {nom}: see its card', voir: 'See',
+    seDitComme: 'sounds like {nom}', voir: 'See',
     bebesDepuis: 'babies since {an}', leDernier: 'the last one', enAn: 'in {an}',
     jumeauNaissances: '{nom}, of births', jumeauParAn: '{nom}, per year',
     jumeauDepuis: '{nom}, since {an}', jumeauDernier: '{nom}, the last one',
