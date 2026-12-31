@@ -335,3 +335,20 @@ export async function entrerComme(page, pseudo) {
   await page.locator('section.dev', { hasText: 'Base locale' })
     .getByRole('button', { name: pseudo, exact: true }).click()
 }
+
+/**
+ * La fête d'un accord, si elle vient de s'ouvrir : « Continuer à trier ».
+ * Depuis le 29/12, une carte sur trois est un prénom que l'autre parent a
+ * déjà jugé (pile mêlée) : un oui de Paul tombe vite sur un oui d'Alice, et
+ * la fête rend la pile inerte tant qu'on ne l'a pas fermée. Les essais qui
+ * trient sans parler des accords la referment comme le ferait quelqu'un.
+ * Rend vrai si une fête a été fermée.
+ */
+export async function passerFete(page, attente = 600) {
+  const fete = page.locator('.fete')
+  await fete.first().waitFor({ state: 'visible', timeout: attente }).catch(() => {})
+  if (!(await fete.count())) return false
+  await fete.getByRole('button', { name: 'Continuer à trier' }).click()
+  await fete.first().waitFor({ state: 'detached', timeout: 8000 })
+  return true
+}
