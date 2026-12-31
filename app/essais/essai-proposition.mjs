@@ -151,7 +151,9 @@ await devant(A).getByRole('button', { name: 'Infos sur Bernadette' }).click()
 const ficheA = A.locator('.feuille[role="dialog"]')
 await ficheA.waitFor({ timeout: 8000 }).catch(() => {})
 const sousTitre = await texte(ficheA.locator('.tete p.mini'))
-dit(sousTitre === 'fille' && await ficheA.locator('.chiffres').count() === 1,
+// Depuis le 29/12 la fiche dit aussi le jour de fête (« fille · fête le 18 février ») :
+// rien d'autre ne doit s'ajouter au sous-titre.
+dit(/^fille( · fête le [^·]+)?$/.test(sousTitre) && await ficheA.locator('.chiffres').count() === 1,
   `la fiche non plus : « ${sousTitre} », ses chiffres du catalogue`)
 await A.keyboard.press('Escape'); await A.waitForTimeout(600)
 await voter(A, 'oui', 'Bernadette')

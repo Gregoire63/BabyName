@@ -1,4 +1,4 @@
-import { lancer, entrerComme } from './navigateur.mjs'
+import { lancer, entrerComme, passerFete } from './navigateur.mjs'
 const BASE = 'http://127.0.0.1:3100'
 const ok = [], ko = []
 const dit = (c, m) => { (c ? ok : ko).push(m); console.log((c ? '  OK   ' : '  ECHEC') + '  ' + m) }
@@ -85,6 +85,8 @@ for (let i = 0; i < 14; i++) {
     .innerText()).replace(/\s+/g, ' ').trim())
   await page.getByRole('button', { name: 'Oui' }).first().click()
   await page.waitForTimeout(650)
+  // Pile mêlée (29/12) : un oui peut faire un accord, et sa fête rend la pile inerte.
+  await passerFete(page, 200)
 }
 console.log('   [pile]', noms.join(' · '))
 if (variantesVues.length) console.log('   [graphies]', variantesVues[0])

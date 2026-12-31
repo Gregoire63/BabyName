@@ -1,4 +1,4 @@
-import { lancer, entrerComme } from './navigateur.mjs'
+import { lancer, entrerComme, passerFete } from './navigateur.mjs'
 const BASE = 'http://127.0.0.1:3100'
 const ok = [], ko = []
 const dit = (c, m) => { (c ? ok : ko).push(m); console.log((c ? '  OK   ' : '  ECHEC') + '  ' + m) }
@@ -34,6 +34,7 @@ const derriere = () => page.locator('.carte.fiche.derriere .nom').first().innerT
 const votes = [2, 2, 2, 2, 0, 2, 1, 2, 2]
 const trahisons = []
 const arriere = []   // la carte du fond a-t-elle clignote entre deux noms ?
+let fetes = 0       // accords pendant les votes (pile mêlée depuis le 29/12)
 for (let i = 0; i < votes.length; i++) {
   const avantD = (await devant()).trim()
   const promis = (await derriere()).trim()
@@ -45,12 +46,15 @@ for (let i = 0; i < votes.length; i++) {
     const e = document.querySelector('.carte.fiche:not(.derriere) .nom')
     return e && e.textContent.trim() !== n
   }, avantD, { timeout: 8000 }).catch(() => {})
+  // Un oui qui fait un accord ouvre la fête : on la ferme, et la carte qui
+  // arrive doit toujours être celle qui était derrière.
+  if (await passerFete(page)) fetes++
   await page.waitForTimeout(250)
   const tenu = (await devant()).trim()
   arriere.push(`${promis}→${tenu}`)
   if (tenu !== promis) trahisons.push(`vote ${i + 1} (${v === 2 ? 'oui' : v === 0 ? 'non' : 'neutre'}) : promis ${promis}, recu ${tenu}`)
 }
-console.log('   [suite]', arriere.join('  '))
+console.log('   [suite]', arriere.join('  '), fetes ? `(${fetes} fête${fetes > 1 ? 's' : ''} refermée${fetes > 1 ? 's' : ''})` : '')
 dit(trahisons.length === 0,
     trahisons.length === 0
       ? `la carte du fond est toujours celle qui arrive (${votes.length} votes, dont ${votes.filter(v => v === 2).length} oui)`
